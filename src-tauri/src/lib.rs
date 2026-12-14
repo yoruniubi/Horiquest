@@ -1,0 +1,87 @@
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle, Manager, WindowEvent,
+};
+
+const TRAY_ID: &str = "main";
+
+fn labels(locale: &str) -> (&'static str, &'static str) {
+    if locale == "en" {
+        ("Show / Hide", "Quit")
+    } else {
+        ("显示 / 隐藏", "退出")
+    }
+}
+
+fn toggle_window(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let shown = window.is_visible().unwrap_or(false) && window.is_focused().unwrap_or(false);
+    if shown {
+        let _ = window.hide();
+    } else {
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
+fn apply_menu(app: &AppHandle, locale: &str) -> tauri::Result<()> {
+    let (toggle_label, quit_label) = labels(locale);
+    let toggle = MenuItem::with_id(app, "toggle", toggle_label, true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&toggle, &quit])?;
+    if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        tray.set_menu(Some(menu))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn set_tray_locale(app: AppHandle, locale: String) -> Result<(), String> {
+    apply_menu(&app, &locale).map_err(|err| err.to_string())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![set_tray_locale])
+        .setup(|app| {
+            let handle = app.handle();
+            apply_menu(handle, "zh-CN")?;
+
+            // 左键切换显隐，右键出菜单：不靠菜单也能一键收回/唤出
+            TrayIconBuilder::with_id(TRAY_ID)
+                .icon(app.default_window_icon().expect("missing window icon").clone())
+                .tooltip("Horiquest")
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "toggle" => toggle_window(app),
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        toggle_window(tray.app_handle());
+                    }
+                })
+                .build(app)?;
+
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            // 关闭按钮只收进托盘，退出走托盘菜单
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}

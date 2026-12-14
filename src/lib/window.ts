@@ -1,0 +1,30 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { LogicalSize } from "@tauri-apps/api/dpi";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+
+export const WINDOW = {
+  width: 320,
+  expandedHeight: 420,
+  collapsedHeight: 40,
+  minWidth: 280,
+  minHeight: 200,
+} as const;
+
+const inTauri = isTauri();
+
+export async function applyCollapsed(collapsed: boolean) {
+  if (!inTauri) return;
+  const win = getCurrentWindow();
+  // 折叠态只有 40px，比 minHeight(200) 小，需临时放宽约束再复原
+  await win.setMinSize(
+    new LogicalSize(WINDOW.minWidth, collapsed ? WINDOW.collapsedHeight : WINDOW.minHeight),
+  );
+  await win.setSize(
+    new LogicalSize(WINDOW.width, collapsed ? WINDOW.collapsedHeight : WINDOW.expandedHeight),
+  );
+}
+
+export async function hideWindow() {
+  if (!inTauri) return;
+  await getCurrentWindow().hide();
+}

@@ -1,0 +1,258 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("./assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+:root {
+  /* 背景 */
+  --hq-bg: #101215;
+  --hq-surface: #171a1e;
+  --hq-surface-hover: #1d2126;
+  --hq-surface-active: #20272d;
+
+  /* 边框 */
+  --hq-border: #2a2e33;
+  --hq-border-hover: #3b4249;
+
+  /* 主题色 */
+  --hq-accent: #7fa8b8;
+  --hq-accent-foreground: #101215;
+
+  /* 状态语义色 */
+  --hq-warning: #c89a5b;
+  --hq-danger: #c4554d;
+
+  /* 文字 */
+  --hq-text: #c9cdd2;
+  --hq-text-muted: #6b7076;
+  --hq-text-dim: #41464c;
+
+  /* 字体：Inter / JetBrains Mono 随应用打包，中文回退到系统 UI 字体 */
+  --hq-font-mono: "JetBrains Mono", ui-monospace, "Microsoft YaHei UI", "PingFang SC", monospace;
+  --hq-font-body: "Inter", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+
+  /* 尺寸 */
+  --hq-radius: 6px;
+  --hq-row-height: 56px;
+  --hq-padding: 12px;
+
+  /* --- shadcn-vue 语义变量（映射，勿在此直接写色值） --- */
+  --radius: var(--hq-radius);
+
+  --background: var(--hq-bg);
+  --foreground: var(--hq-text);
+
+  --card: var(--hq-surface);
+  --card-foreground: var(--hq-text);
+
+  --popover: var(--hq-surface);
+  --popover-foreground: var(--hq-text);
+
+  --primary: var(--hq-accent);
+  --primary-foreground: var(--hq-accent-foreground);
+
+  --secondary: var(--hq-surface-hover);
+  --secondary-foreground: var(--hq-text);
+
+  --muted: var(--hq-surface-hover);
+  --muted-foreground: var(--hq-text-muted);
+
+  --accent: var(--hq-surface-active);
+  --accent-foreground: var(--hq-text);
+
+  --destructive: var(--hq-danger);
+  --destructive-foreground: var(--hq-text);
+
+  --border: var(--hq-border);
+  --input: var(--hq-border);
+  --ring: var(--hq-accent);
+
+  /* 产品扩展语义 */
+  --warning: var(--hq-warning);
+  --warning-foreground: var(--hq-accent-foreground);
+  --success: var(--hq-accent);
+  --success-foreground: var(--hq-accent-foreground);
+  --dim: var(--hq-text-dim);
+
+  --chart-1: var(--hq-accent);
+  --chart-2: var(--hq-warning);
+  --chart-3: var(--hq-danger);
+  --chart-4: var(--hq-text-muted);
+  --chart-5: var(--hq-text-dim);
+
+  --sidebar: var(--hq-surface);
+  --sidebar-foreground: var(--hq-text);
+  --sidebar-primary: var(--hq-accent);
+  --sidebar-primary-foreground: var(--hq-accent-foreground);
+  --sidebar-accent: var(--hq-surface-hover);
+  --sidebar-accent-foreground: var(--hq-text);
+  --sidebar-border: var(--hq-border);
+  --sidebar-ring: var(--hq-accent);
+}
+
+/* Horiquest 常驻深色，无浅色模式；.dark 与 :root 保持一致， */
+/* 使 shadcn-vue 组件的 dark: 变体正常生效。 */
+.dark {
+  --background: var(--hq-bg);
+  --foreground: var(--hq-text);
+  --card: var(--hq-surface);
+  --card-foreground: var(--hq-text);
+  --popover: var(--hq-surface);
+  --popover-foreground: var(--hq-text);
+  --primary: var(--hq-accent);
+  --primary-foreground: var(--hq-accent-foreground);
+  --secondary: var(--hq-surface-hover);
+  --secondary-foreground: var(--hq-text);
+  --muted: var(--hq-surface-hover);
+  --muted-foreground: var(--hq-text-muted);
+  --accent: var(--hq-surface-active);
+  --accent-foreground: var(--hq-text);
+  --destructive: var(--hq-danger);
+  --destructive-foreground: var(--hq-text);
+  --border: var(--hq-border);
+  --input: var(--hq-border);
+  --ring: var(--hq-accent);
+}
+
+/* ==========================================================================
+   Tailwind 主题映射
+   ========================================================================== */
+
+@theme inline {
+  --font-sans: var(--hq-font-body);
+  --font-mono: var(--hq-font-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-dim: var(--dim);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+
+  /* 直接可用的 --hq-* 工具类：bg-hq-surface / text-hq-text-muted 等 */
+  --color-hq-bg: var(--hq-bg);
+  --color-hq-surface: var(--hq-surface);
+  --color-hq-surface-hover: var(--hq-surface-hover);
+  --color-hq-surface-active: var(--hq-surface-active);
+  --color-hq-border: var(--hq-border);
+  --color-hq-border-hover: var(--hq-border-hover);
+  --color-hq-accent: var(--hq-accent);
+  --color-hq-warning: var(--hq-warning);
+  --color-hq-danger: var(--hq-danger);
+  --color-hq-text: var(--hq-text);
+  --color-hq-text-muted: var(--hq-text-muted);
+  --color-hq-text-dim: var(--hq-text-dim);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --spacing-row: var(--hq-row-height);
+  --spacing-hq: var(--hq-padding);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  html {
+    color-scheme: dark;
+    background: transparent;
+  }
+
+  body {
+    @apply bg-transparent text-foreground font-sans antialiased;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    overflow: hidden;
+    user-select: none;
+    cursor: default;
+  }
+
+  /* 无边框窗口的圆角与极弱阴影都由外壳负责，body 必须透明 */
+  #app {
+    border-radius: var(--radius-lg);
+  }
+
+  :focus-visible {
+    @apply outline-ring/70 outline-1 outline-offset-1;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--hq-border-hover);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--hq-text-dim);
+  }
+}
