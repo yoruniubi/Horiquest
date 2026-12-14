@@ -59,7 +59,7 @@ onMounted(async () => {
           <input
             v-model="checkTime"
             type="time"
-            class="h-8 flex-1 rounded-sm border border-hq-border bg-hq-surface px-2 text-[13px] tabular-nums text-hq-text [color-scheme:dark] focus:border-hq-accent focus:outline-none"
+            class="h-8 flex-1 rounded-sm border border-hq-border bg-hq-surface px-2 text-[13px] tabular-nums text-hq-text color-scheme:dark focus:border-hq-accent focus:outline-none"
           />
           <button
             type="button"

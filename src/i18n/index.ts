@@ -47,6 +47,8 @@ watch(
 
 export function initLocale() {
   i18n.global.locale.value = detectLocale();
+  document.documentElement.lang = currentLocale();
+  syncTrayLocale(currentLocale());
 }
 
 export default i18n;

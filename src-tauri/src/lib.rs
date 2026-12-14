@@ -29,11 +29,15 @@ fn toggle_window(app: &AppHandle) {
     }
 }
 
-fn apply_menu(app: &AppHandle, locale: &str) -> tauri::Result<()> {
+fn build_menu(app: &AppHandle, locale: &str) -> tauri::Result<Menu<tauri::Wry>> {
     let (toggle_label, quit_label) = labels(locale);
     let toggle = MenuItem::with_id(app, "toggle", toggle_label, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&toggle, &quit])?;
+    Menu::with_items(app, &[&toggle, &quit])
+}
+
+fn apply_menu(app: &AppHandle, locale: &str) -> tauri::Result<()> {
+    let menu = build_menu(app, locale)?;
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         tray.set_menu(Some(menu))?;
     }
@@ -87,12 +91,13 @@ pub fn run() {
         ])
         .setup(|app| {
             let handle = app.handle();
-            apply_menu(handle, "zh-CN")?;
+            let menu = build_menu(handle, "zh-CN")?;
 
             // 左键切换显隐，右键出菜单：不靠菜单也能一键收回/唤出
             TrayIconBuilder::with_id(TRAY_ID)
                 .icon(app.default_window_icon().expect("missing window icon").clone())
                 .tooltip("Horiquest")
+                .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "toggle" => toggle_window(app),
