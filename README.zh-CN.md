@@ -48,13 +48,14 @@ Horiquest 是钉在桌面角落的任务 HUD，而不是一个你可以顺手忽
 | | |
 |---|---|
 | 置顶窗口 | 无边框、透明、320×420，可折叠为 40px 标题条 |
-| 任务列表 | 一行一任务，1px 分隔线而非浮动卡片，行高 56px |
+| 任务列表 | 一行一任务，圆角行块，无分隔线，行高 56px |
 | DDL 四档 | `剩 N 天`（灰）→ `≤3 天`（琥珀）→ `今天截止`（琥珀）→ `已逾期 N 天`（暗红） |
 | 完成结算 | 120ms 高亮 → 8–12 个小方块粒子 → `CLEAR` 横幅 → 行移除、列表上移 |
 | 连击 | 3 秒内连续完成显示 `CLEAR ×2`、`CLEAR ×3`。不保存、不累计 |
 | DDL 提醒 | 启动时检查 + 每日可配置时刻检查。最多 3 条最紧迫任务，不自动消失 |
 | 本地持久化 | 全部存在设备 `localStorage`。无账号、无网络请求 |
 | 国际化 | 简体中文 / English，运行时切换 |
+| 系统托盘 | 窗口常驻托盘：左键切换显示，菜单提供显示/隐藏与退出。`✕` 是收进托盘，不是退出 |
 
 ## 刻意不做
 
@@ -63,6 +64,8 @@ Horiquest 是钉在桌面角落的任务 HUD，而不是一个你可以顺手忽
 ## 技术栈
 
 Tauri 2 · Vue 3 · TypeScript · Vite · Tailwind CSS v4 · shadcn-vue (reka-ui) · vue-router · vue-i18n
+
+字体随包自托管，不走 CDN：正文用 [Inter](https://github.com/rsms/inter)，数字与标题栏用 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)，均为 SIL OFL 1.1，许可证见 `public/fonts/LICENSE.txt`。中文回退到系统 UI 字体（Windows 微软雅黑 UI / macOS 苹方），因为打包一套完整中文字体会比应用本体还大。
 
 ## 开始使用
 
@@ -101,12 +104,13 @@ src/
 │   └── highlight.ts             # 行脉冲高亮
 ├── i18n/                        # 语言包
 ├── router/                      # hash 路由
+├── assets/fonts/                # 随包自托管的 Inter + JetBrains Mono
 └── style.css                    # terminal-slate 主题变量
 ```
 
 ## 主题
 
-`terminal-slate` —— 终端灰阶、冷静克制、低装饰性。所有颜色以 `--hq-*` CSS 变量定义在 `src/style.css`，组件内不写死任何色值。
+`terminal-slate` —— 终端灰阶、冷静克制、低装饰性。所有颜色以 `--hq-*` CSS 变量定义在 `src/style.css`，组件内不写死任何色值。圆角基准 6px（`--hq-radius`），按 4/6/8/10px 映射到各档 Tailwind 圆角。
 
 ```css
 --hq-bg: #101215;       --hq-accent: #7FA8B8;    /* 主题色：进行中、完成动画 */

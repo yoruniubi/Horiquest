@@ -58,6 +58,6 @@ export default {
     taskData: "Task data",
     taskDataDesc: "{n} open task(s). Data stays on this device.",
     about: "About",
-    aboutDesc: "Horiquest — a task HUD that lives in the corner of your screen.",
+    aboutDesc: "Horiquest — a task HUD that lives in the corner of your screen. GitHub link: https://github.com/yoruniubi/Horiquest",
   },
 }

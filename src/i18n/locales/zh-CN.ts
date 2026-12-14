@@ -58,6 +58,6 @@ export default {
     taskData: "任务数据",
     taskDataDesc: "共 {n} 个未完成任务，数据仅保存在本地。",
     about: "关于",
-    aboutDesc: "Horiquest —— 常驻桌面角落的任务 HUD。",
+    aboutDesc: "Horiquest —— 常驻桌面角落的任务 HUD。Github 链接：https://github.com/yoruniubi/Horiquest",
   },
 } 

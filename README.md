@@ -48,13 +48,14 @@ Multiple tasks may be `active` at the same time. Single-tasking is not enforced.
 | | |
 |---|---|
 | Always-on-top window | Frameless, transparent, 320×420, collapsible to a 40px title bar |
-| Task list | One row per task, 1px dividers instead of floating cards, 56px rows |
+| Task list | One rounded row per task, 56px tall, no dividers |
 | Deadline tones | `N days left` (muted) → `≤3 days` (amber) → `due today` (amber) → `N days overdue` (dark red) |
 | Completion | 120ms highlight → 8–12 square particles → `CLEAR` banner → row removed, list slides up |
 | Combo | `CLEAR ×2`, `CLEAR ×3` within 3s. Not stored, not accumulated |
 | Deadline reminder | Checks on launch and daily at a configurable time. Up to 3 most urgent tasks. Never auto-dismisses |
 | Persistence | Everything stays in `localStorage` on this device. No accounts, no network |
 | i18n | 简体中文 / English, switchable at runtime |
+| System tray | The window lives in the tray: left-click toggles it, the menu offers show/hide and quit. `✕` hides rather than exits |
 
 ## Deliberately not included
 
@@ -63,6 +64,8 @@ Priority, categories, tags, subtasks, search, sorting, statistics, achievements,
 ## Tech stack
 
 Tauri 2 · Vue 3 · TypeScript · Vite · Tailwind CSS v4 · shadcn-vue (reka-ui) · vue-router · vue-i18n
+
+Fonts are bundled, not loaded from a CDN: [Inter](https://github.com/rsms/inter) for body text and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) for numerals and the titlebar. Both are SIL OFL 1.1 — see `public/fonts/LICENSE.txt`. CJK text falls back to the system UI font (Microsoft YaHei UI on Windows, PingFang SC on macOS), since shipping a full CJK typeface would dwarf the rest of the bundle.
 
 ## Getting started
 
@@ -101,12 +104,13 @@ src/
 │   └── highlight.ts             # row pulse highlight
 ├── i18n/                        # locale files
 ├── router/                      # hash router
+├── assets/fonts/                # bundled Inter + JetBrains Mono
 └── style.css                    # terminal-slate theme tokens
 ```
 
 ## Theme
 
-`terminal-slate` — terminal greyscale, restrained, low decoration. All colours live as `--hq-*` CSS variables in `src/style.css`; components never hardcode colour values.
+`terminal-slate` — terminal greyscale, restrained, low decoration. All colours live as `--hq-*` CSS variables in `src/style.css`; components never hardcode colour values. Corners are 6px (`--hq-radius`), scaled to 4/6/8/10px across the Tailwind radii.
 
 ```css
 --hq-bg: #101215;       --hq-accent: #7FA8B8;    /* accent: active state, completion */
