@@ -1,5 +1,6 @@
 import { createI18n } from "vue-i18n";
 import { watch } from "vue";
+import { getItem, setItem } from "@/lib/storage";
 import { syncTrayLocale } from "@/lib/tray";
 import zhCN from "./locales/zh-CN";
 import en from "./locales/en";
@@ -8,13 +9,9 @@ export type AppLocale = "zh-CN" | "en";
 
 const STORAGE_KEY = "horiquest_locale";
 
-export function getInitialLocale(): AppLocale {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "zh-CN" || saved === "en") return saved;
-  } catch {
-    // ignore
-  }
+function detectLocale(): AppLocale {
+  const saved = getItem(STORAGE_KEY);
+  if (saved === "zh-CN" || saved === "en") return saved;
   const browser = (navigator.language || "").toLowerCase();
   return browser.startsWith("zh") ? "zh-CN" : "en";
 }
@@ -22,7 +19,7 @@ export function getInitialLocale(): AppLocale {
 const i18n = createI18n({
   legacy: false,
   globalInjection: true,
-  locale: getInitialLocale(),
+  locale: "zh-CN",
   fallbackLocale: "zh-CN",
   messages: {
     "zh-CN": zhCN,
@@ -42,15 +39,14 @@ watch(
   () => i18n.global.locale.value,
   (locale) => {
     const next = locale as AppLocale;
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // ignore
-    }
+    setItem(STORAGE_KEY, next);
     document.documentElement.lang = next;
     syncTrayLocale(next);
   },
-  { immediate: true },
 );
+
+export function initLocale() {
+  i18n.global.locale.value = detectLocale();
+}
 
 export default i18n;

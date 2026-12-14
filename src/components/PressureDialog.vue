@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { daysUntil } from "@/lib/tasks";
+import { summarizeDebt } from "@/lib/debt";
 import type { Task } from "@/lib/tasks";
 
 const props = defineProps<{
@@ -26,20 +26,21 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const lines = computed(() => {
-  const overdue: string[] = [];
-  const upcoming: string[] = [];
-  for (const task of props.tasks) {
-    if (task.dueAt === null) continue;
-    const days = daysUntil(task.dueAt, props.now);
-    if (days < 0) overdue.push(t("dialog.overdue", { title: task.title, n: Math.abs(days) }));
-    else if (days === 0) upcoming.push(t("dialog.dueToday", { title: task.title }));
-    else upcoming.push(t("dialog.remaining", { title: task.title, n: days }));
-  }
-  return { overdue, upcoming };
-});
+const SHOWN = 3;
 
-const firstTaskId = computed(() => props.tasks[0]?.id ?? "");
+const debt = computed(() => summarizeDebt(props.tasks, props.now));
+const shown = computed(() => debt.value.items.slice(0, SHOWN));
+const hiddenCount = computed(() => Math.max(0, debt.value.overdueCount - SHOWN));
+const upcoming = computed(() => debt.value.upcoming.slice(0, 2));
+
+const firstTaskId = computed(() => (debt.value.items[0] ?? debt.value.upcoming[0])?.task.id ?? "");
+
+const stats = computed(() => [
+  { value: debt.value.totalOverdueDays, label: t("dialog.debtDays") },
+  { value: debt.value.overdueCount, label: t("dialog.debtCount") },
+  { value: debt.value.worstDays, label: t("dialog.debtWorst") },
+  { value: `${debt.value.worstFactor.toFixed(1)}×`, label: t("dialog.debtRatio") },
+]);
 
 function acknowledge() {
   emit("update:open", false);
@@ -66,24 +67,62 @@ function goStart() {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="flex flex-col gap-1.5 text-xs leading-relaxed">
-        <p v-for="line in lines.overdue" :key="line" class="text-hq-danger">{{ line }}</p>
-        <p v-for="line in lines.upcoming" :key="line" class="text-hq-text-muted">{{ line }}</p>
+      <div
+        v-if="debt.overdueCount > 0"
+        class="grid grid-cols-4 border border-hq-danger/40 bg-hq-danger/5 py-2"
+      >
+        <div
+          v-for="(stat, i) in stats"
+          :key="stat.label"
+          class="flex flex-col items-center gap-1"
+          :class="i > 0 && 'border-l border-hq-danger/25'"
+        >
+          <span class="font-mono text-lg leading-none tabular-nums text-hq-danger">{{ stat.value }}</span>
+          <span class="text-[9px] leading-none text-hq-text-dim">{{ stat.label }}</span>
+        </div>
       </div>
 
-      <p class="mt-1 text-sm text-hq-text">{{ t("dialog.question") }}</p>
+      <div v-if="shown.length" class="flex flex-col gap-2.5">
+        <div v-for="item in shown" :key="item.task.id" class="flex items-start gap-2">
+          <span class="mt-0.5 h-3.5 w-0.5 shrink-0 bg-hq-danger" />
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="truncate text-[13px] text-hq-text">{{ item.task.title }}</span>
+              <span class="shrink-0 font-mono text-[11px] tabular-nums text-hq-danger">
+                {{ t("dialog.overdueDays", { n: item.overdueDays }) }}
+              </span>
+            </div>
+            <p class="font-mono text-[10px] leading-snug tabular-nums text-hq-text-dim">
+              {{ t("dialog.plannedDays", { n: item.plannedDays }) }} · {{ t("dialog.factor", { n: item.factor }) }}<template v-if="item.idleDays > 0"> · {{ t("dialog.idleDays", { n: item.idleDays }) }}</template>
+            </p>
+          </div>
+        </div>
+        <p v-if="hiddenCount > 0" class="text-[10px] text-hq-text-dim">
+          {{ t("dialog.moreOverdue", { n: hiddenCount }) }}
+        </p>
+      </div>
+
+      <p
+        v-for="item in upcoming"
+        :key="item.task.id"
+        class="text-[11px] text-hq-text-muted"
+      >
+        {{ item.days === 0
+          ? t("dialog.dueToday", { title: item.task.title })
+          : t("dialog.remaining", { title: item.task.title, n: item.days }) }}
+      </p>
+
+      <p class="text-sm font-medium text-hq-text">{{ t("dialog.question") }}</p>
 
       <DialogFooter class="flex-row justify-between gap-2 sm:justify-between">
         <Button
           variant="ghost"
-          size="sm"
-          class="h-7 flex-1 rounded-md text-xs text-hq-text-muted hover:text-hq-text"
+          class="h-9 flex-1 rounded-sm border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
           @click="acknowledge"
         >{{ t("dialog.acknowledge") }}</Button>
         <Button
           variant="outline"
-          size="sm"
-          class="h-7 flex-1 rounded-md text-xs"
+          class="h-9 flex-1 rounded-sm border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98]"
           @click="goStart"
         >{{ t("dialog.goStart") }}</Button>
       </DialogFooter>

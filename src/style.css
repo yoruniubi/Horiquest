@@ -19,40 +19,8 @@
   src: url("./assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
 }
 
+/* --hq-* 由 src/theme.ts 在挂载前注入，这里只做语义映射，不再写字面量。 */
 :root {
-  /* 背景 */
-  --hq-bg: #101215;
-  --hq-surface: #171a1e;
-  --hq-surface-hover: #1d2126;
-  --hq-surface-active: #20272d;
-
-  /* 边框 */
-  --hq-border: #2a2e33;
-  --hq-border-hover: #3b4249;
-
-  /* 主题色 */
-  --hq-accent: #7fa8b8;
-  --hq-accent-foreground: #101215;
-
-  /* 状态语义色 */
-  --hq-warning: #c89a5b;
-  --hq-danger: #c4554d;
-
-  /* 文字 */
-  --hq-text: #c9cdd2;
-  --hq-text-muted: #6b7076;
-  --hq-text-dim: #41464c;
-
-  /* 字体：Inter / JetBrains Mono 随应用打包，中文回退到系统 UI 字体 */
-  --hq-font-mono: "JetBrains Mono", ui-monospace, "Microsoft YaHei UI", "PingFang SC", monospace;
-  --hq-font-body: "Inter", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
-
-  /* 尺寸 */
-  --hq-radius: 6px;
-  --hq-row-height: 56px;
-  --hq-padding: 12px;
-
-  /* --- shadcn-vue 语义变量（映射，勿在此直接写色值） --- */
   --radius: var(--hq-radius);
 
   --background: var(--hq-bg);
@@ -83,7 +51,6 @@
   --input: var(--hq-border);
   --ring: var(--hq-accent);
 
-  /* 产品扩展语义 */
   --warning: var(--hq-warning);
   --warning-foreground: var(--hq-accent-foreground);
   --success: var(--hq-accent);
@@ -106,8 +73,7 @@
   --sidebar-ring: var(--hq-accent);
 }
 
-/* Horiquest 常驻深色，无浅色模式；.dark 与 :root 保持一致， */
-/* 使 shadcn-vue 组件的 dark: 变体正常生效。 */
+/* Horiquest 常驻深色；.dark 与 :root 一致，使 shadcn-vue 的 dark: 变体生效。 */
 .dark {
   --background: var(--hq-bg);
   --foreground: var(--hq-text);
@@ -129,10 +95,6 @@
   --input: var(--hq-border);
   --ring: var(--hq-accent);
 }
-
-/* ==========================================================================
-   Tailwind 主题映射
-   ========================================================================== */
 
 @theme inline {
   --font-sans: var(--hq-font-body);
@@ -189,7 +151,7 @@
   --color-hq-text-muted: var(--hq-text-muted);
   --color-hq-text-dim: var(--hq-text-dim);
 
-  --radius-sm: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 1px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
@@ -197,10 +159,6 @@
   --spacing-row: var(--hq-row-height);
   --spacing-hq: var(--hq-padding);
 }
-
-/* ==========================================================================
-   Base
-   ========================================================================== */
 
 @layer base {
   * {
@@ -229,18 +187,13 @@
     cursor: default;
   }
 
-  /* 无边框窗口的圆角与极弱阴影都由外壳负责，body 必须透明 */
-  #app {
-    border-radius: var(--radius-lg);
-  }
-
   :focus-visible {
     @apply outline-ring/70 outline-1 outline-offset-1;
   }
 
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -248,11 +201,14 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--hq-border-hover);
+    background: var(--hq-border);
+    border: 2px solid transparent;
+    background-clip: padding-box;
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--hq-text-dim);
+    background: var(--hq-border-hover);
+    background-clip: padding-box;
   }
 }

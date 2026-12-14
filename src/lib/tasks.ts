@@ -1,7 +1,8 @@
 import { computed, ref, watch } from "vue";
+import { getItem, setItem } from "./storage";
 
 const STORAGE_KEY = "horiquest:tasks:v1";
-const DAY_MS = 86_400_000;
+export const DAY_MS = 86_400_000;
 
 export type TaskStatus = "pending" | "active" | "done";
 export type DueTone = "muted" | "warning" | "danger";
@@ -36,7 +37,7 @@ const tasks = ref<Task[]>([]);
 
 function load() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = getItem(STORAGE_KEY);
     if (!raw) return;
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return;
@@ -46,16 +47,11 @@ function load() {
   }
 }
 
-function persist() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks.value));
-  } catch {
-    // localStorage 不可用时退化为纯内存态
-  }
-}
+watch(tasks, () => setItem(STORAGE_KEY, JSON.stringify(tasks.value)), { deep: true });
 
-load();
-watch(tasks, persist, { deep: true });
+export function initTasks() {
+  load();
+}
 
 function startOfDay(ts: number): number {
   const d = new Date(ts);
@@ -99,11 +95,10 @@ export const openTasks = computed<Task[]>(() => {
 
 export const pendingCount = computed(() => tasks.value.filter((t) => t.status !== "done").length);
 
-export function collectPressure(limit = 3): Task[] {
-  return openTasks.value
-    .filter((t) => t.dueAt !== null)
-    .slice(0, limit);
-}
+export const overdueCount = computed(() => {
+  const now = Date.now();
+  return tasks.value.filter((t) => t.dueAt !== null && daysUntil(t.dueAt, now) < 0).length;
+});
 
 export function addTask(title: string, dueAt: number | null = null): Task | null {
   const name = title.trim();

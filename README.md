@@ -47,15 +47,16 @@ Multiple tasks may be `active` at the same time. Single-tasking is not enforced.
 
 | | |
 |---|---|
-| Always-on-top window | Frameless, transparent, 320×420, collapsible to a 40px title bar |
-| Task list | One rounded row per task, 56px tall, no dividers |
+| Always-on-top window | Frameless, transparent, 320×420, collapsible to a 40px title bar that stays see-through until hovered |
+| Task list | One row per task, 56px tall, hairline separators, 3px accent bar on the active task |
 | Deadline tones | `N days left` (muted) → `≤3 days` (amber) → `due today` (amber) → `N days overdue` (dark red) |
 | Completion | 120ms highlight → 8–12 square particles → `CLEAR` banner → row removed, list slides up |
 | Combo | `CLEAR ×2`, `CLEAR ×3` within 3s. Not stored, not accumulated |
-| Deadline reminder | Checks on launch and daily at a configurable time. Up to 3 most urgent tasks. Never auto-dismisses |
-| Persistence | Everything stays in `localStorage` on this device. No accounts, no network |
+| Deadline reminder | On launch and daily at a configurable time. Opens with the numbers that hurt: total days owed, tasks late, longest overdue, worst ratio, plus per-task `overdue / planned / ×over / idle`. Never auto-dismisses |
+| Persistent pressure | The title bar keeps a dark-red `N late` counter next to the open count, so the debt is visible without opening anything |
+| Persistence | One plain JSON file per machine — `store.json` in the OS config dir. No accounts, no network |
 | i18n | 简体中文 / English, switchable at runtime |
-| System tray | The window lives in the tray: left-click toggles it, the menu offers show/hide and quit. `✕` hides rather than exits |
+| System tray | The window lives in the tray: left-click toggles it, the menu offers show/hide and quit. `✕` hides rather than exits. On Linux, AppIndicator delivers no click events, so the menu is the only way in |
 
 ## Deliberately not included
 
@@ -81,6 +82,8 @@ Build:
 npm run tauri build
 ```
 
+Releases are built on CI: pushing a `v*.*.*` tag runs `.github/workflows/release.yml`, which builds Windows (msi + nsis), macOS (universal dmg) and Linux (deb + AppImage) and attaches them to a draft release. `workflow_dispatch` builds the same set without touching releases.
+
 ## Project structure
 
 ```
@@ -99,27 +102,41 @@ src/
 ├── lib/
 │   ├── tasks.ts                 # state machine, deadline math, persistence
 │   ├── ddl.ts                   # deadline label formatting
+│   ├── debt.ts                  # overdue debt math (days owed, ratio, idle)
 │   ├── prefs.ts                 # UI preferences
 │   ├── window.ts                # Tauri window helpers
 │   └── highlight.ts             # row pulse highlight
 ├── i18n/                        # locale files
 ├── router/                      # hash router
 ├── assets/fonts/                # bundled Inter + JetBrains Mono
-└── style.css                    # terminal-slate theme tokens
+├── theme.ts                     # terminal-slate tokens (single source of truth)
+└── style.css                    # token -> shadcn variable mapping, base layer
 ```
 
 ## Theme
 
-`terminal-slate` — terminal greyscale, restrained, low decoration. All colours live as `--hq-*` CSS variables in `src/style.css`; components never hardcode colour values. Corners are 6px (`--hq-radius`), scaled to 4/6/8/10px across the Tailwind radii.
+`terminal-slate` — terminal greyscale, restrained, low decoration. Every colour lives in `src/theme.ts` as the single source of truth; it injects the `--hq-*` CSS variables before mount, and `src/style.css` only maps them onto shadcn's semantic variables. Components never hardcode colour values. Corners are 3px (`--hq-radius`), scaled to 2/3/5/7px across the Tailwind radii — crisp enough to read as a tool, not as a card.
 
 ```css
---hq-bg: #101215;       --hq-accent: #7FA8B8;    /* accent: active state, completion */
---hq-surface: #171A1E;  --hq-warning: #C89A5B;   /* warning: deadline approaching only */
---hq-border: #2A2E33;   --hq-danger: #C4554D;    /* danger: overdue only */
---hq-text: #C9CDD2;     --hq-text-muted: #6B7076;
+--hq-bg: #0E1013;       --hq-accent: #8FBACB;    /* accent: active state, completion */
+--hq-surface: #15181C;  --hq-warning: #D2A263;   /* warning: deadline approaching only */
+--hq-border: #2E343A;   --hq-danger: #CF5B52;    /* danger: overdue only */
+--hq-text: #D9DEE3;     --hq-text-muted: #8B939A;
 ```
 
 Reduced-motion is respected: particles fall back to a simple fade and the `CLEAR` banner loses its movement, but state changes never depend on animation to be readable.
+
+## Data
+
+Tasks, preferences and the locale live in a single plain-text JSON file, written by the Rust side (temp file + rename, so a crash never leaves half a file):
+
+| OS | Path |
+| --- | --- |
+| Windows | `%APPDATA%\com.frank.horiquest\store.json` |
+| macOS | `~/Library/Application Support/com.frank.horiquest/store.json` |
+| Linux | `~/.config/com.frank.horiquest/store.json` |
+
+Back up by copying the file, reset by deleting it. The app shows the resolved path under Settings → Task data. Older builds kept everything in `localStorage`; on first launch the file is seeded from it so nothing is lost.
 
 ## License
 

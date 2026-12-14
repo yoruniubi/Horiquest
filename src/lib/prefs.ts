@@ -1,4 +1,5 @@
 import { ref, watch } from "vue";
+import { getItem, setItem } from "./storage";
 
 const STORAGE_KEY = "horiquest:prefs:v1";
 
@@ -16,7 +17,7 @@ const DEFAULTS: Prefs = {
 
 function loadPrefs(): Prefs {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULTS };
     const parsed = JSON.parse(raw) as Partial<Prefs>;
     return {
@@ -31,19 +32,13 @@ function loadPrefs(): Prefs {
   }
 }
 
-export const prefs = ref<Prefs>(loadPrefs());
+export const prefs = ref<Prefs>({ ...DEFAULTS });
 
-watch(
-  prefs,
-  (value) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-    } catch {
-      // 忽略
-    }
-  },
-  { deep: true },
-);
+watch(prefs, (value) => setItem(STORAGE_KEY, JSON.stringify(value)), { deep: true });
+
+export function initPrefs() {
+  prefs.value = loadPrefs();
+}
 
 export function setCollapsed(collapsed: boolean) {
   prefs.value.collapsed = collapsed;

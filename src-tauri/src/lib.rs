@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -43,10 +45,46 @@ fn set_tray_locale(app: AppHandle, locale: String) -> Result<(), String> {
     apply_menu(&app, &locale).map_err(|err| err.to_string())
 }
 
+fn resolve_store_path(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app.path().app_config_dir().map_err(|err| err.to_string())?;
+    Ok(dir.join("store.json"))
+}
+
+#[tauri::command]
+fn read_store(app: AppHandle) -> Result<String, String> {
+    match std::fs::read_to_string(resolve_store_path(&app)?) {
+        Ok(text) => Ok(text),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(err) => Err(err.to_string()),
+    }
+}
+
+#[tauri::command]
+fn write_store(app: AppHandle, data: String) -> Result<(), String> {
+    let path = resolve_store_path(&app)?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|err| err.to_string())?;
+    }
+    // 先写临时文件再改名，中途失败不会留下半截 JSON 把数据弄丢
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(&tmp, data.as_bytes()).map_err(|err| err.to_string())?;
+    std::fs::rename(&tmp, &path).map_err(|err| err.to_string())
+}
+
+#[tauri::command]
+fn store_path(app: AppHandle) -> Result<String, String> {
+    Ok(resolve_store_path(&app)?.display().to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![set_tray_locale])
+        .invoke_handler(tauri::generate_handler![
+            set_tray_locale,
+            read_store,
+            write_store,
+            store_path
+        ])
         .setup(|app| {
             let handle = app.handle();
             apply_menu(handle, "zh-CN")?;

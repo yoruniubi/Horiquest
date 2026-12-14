@@ -15,14 +15,14 @@ import {
   setLastCheckDate,
   todayKey,
 } from "@/lib/prefs";
-import { addTask, collectPressure, completeTask, dateInputToDueAt, openTasks, startTask } from "@/lib/tasks";
+import { addTask, completeTask, dateInputToDueAt, openTasks, startTask } from "@/lib/tasks";
 
 const { t } = useI18n();
 
 const now = ref(Date.now());
 const createOpen = ref(false);
 const pressureOpen = ref(false);
-const pressureTasks = computed(() => collectPressure(3));
+const pressureTasks = computed(() => openTasks.value);
 
 const highlightId = ref("");
 const burst = ref<{ x: number; y: number; width: number; height: number } | null>(null);
@@ -37,7 +37,7 @@ let checkTimer: ReturnType<typeof setInterval> | undefined;
 const isEmpty = computed(() => openTasks.value.length === 0);
 
 function showPressure() {
-  if (pressureTasks.value.some((task) => task.dueAt !== null)) pressureOpen.value = true;
+  if (openTasks.value.some((task) => task.dueAt !== null)) pressureOpen.value = true;
 }
 
 function runDailyCheck() {
@@ -110,12 +110,17 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative flex min-h-0 flex-1 flex-col">
     <ScrollArea class="min-h-0 flex-1">
-      <div v-if="isEmpty" class="flex h-full flex-col items-center justify-center gap-2 px-6">
-        <span class="hq-empty-title text-lg text-hq-accent/80">{{ t("hud.emptyTitle") }}</span>
+      <div v-if="isEmpty" class="flex h-full flex-col items-center justify-center gap-2.5 px-6">
+        <span class="hq-empty-title font-mono text-lg text-hq-accent">{{ t("hud.emptyTitle") }}</span>
         <p class="text-xs text-hq-text-muted">{{ t("hud.emptyDesc") }}</p>
       </div>
 
-      <TransitionGroup v-else tag="div" name="hq-list" class="flex flex-col py-1">
+      <TransitionGroup
+        v-else
+        tag="div"
+        name="hq-list"
+        class="flex flex-col divide-y divide-hq-border/60"
+      >
         <div v-for="task in openTasks" :key="task.id" :data-task-id="task.id">
           <TaskRow
             :task="task"
@@ -128,10 +133,10 @@ onBeforeUnmount(() => {
       </TransitionGroup>
     </ScrollArea>
 
-    <div class="shrink-0 border-t border-hq-border p-1.5">
+    <div class="shrink-0 border-t border-hq-border p-2">
       <Button
         variant="ghost"
-        class="h-8 w-full justify-start rounded-md px-2.5 text-xs font-normal text-hq-text-muted hover:bg-hq-surface-hover hover:text-hq-text"
+        class="h-9 w-full justify-start px-2.5 text-[13px] font-normal text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.99]"
         @click="createOpen = true"
       >{{ t("hud.add") }}</Button>
     </div>
@@ -159,7 +164,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hq-empty-title {
-  letter-spacing: 0.2em;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
 }
 
 .hq-list-move {

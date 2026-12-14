@@ -47,15 +47,16 @@ Horiquest 是钉在桌面角落的任务 HUD，而不是一个你可以顺手忽
 
 | | |
 |---|---|
-| 置顶窗口 | 无边框、透明、320×420，可折叠为 40px 标题条 |
-| 任务列表 | 一行一任务，圆角行块，无分隔线，行高 56px |
+| 置顶窗口 | 无边框、透明、320×420，可折叠为 40px 标题条；折叠态保持半透明，不遮挡桌面 |
+| 任务列表 | 一行一任务，行高 56px，发丝级分隔线，进行中的任务带 3px 强调色竖条 |
 | DDL 四档 | `剩 N 天`（灰）→ `≤3 天`（琥珀）→ `今天截止`（琥珀）→ `已逾期 N 天`（暗红） |
 | 完成结算 | 120ms 高亮 → 8–12 个小方块粒子 → `CLEAR` 横幅 → 行移除、列表上移 |
 | 连击 | 3 秒内连续完成显示 `CLEAR ×2`、`CLEAR ×3`。不保存、不累计 |
-| DDL 提醒 | 启动时检查 + 每日可配置时刻检查。最多 3 条最紧迫任务，不自动消失 |
-| 本地持久化 | 全部存在设备 `localStorage`。无账号、无网络请求 |
+| DDL 提醒 | 启动时 + 每日可配置时刻检查。弹窗直接摆数据：欠下总天数、逾期项数、最长逾期、最高拖延倍数，逐条列出 `逾期 / 计划 / 拖了几倍 / 停滞几天`。不自动消失 |
+| 常驻压力 | 标题栏在未完成计数旁常驻一个暗红 `逾期 N`，不打开弹窗也能看见欠账 |
+| 本地持久化 | 一个纯文本 `store.json`，放在系统配置目录。无账号、无网络请求 |
 | 国际化 | 简体中文 / English，运行时切换 |
-| 系统托盘 | 窗口常驻托盘：左键切换显示，菜单提供显示/隐藏与退出。`✕` 是收进托盘，不是退出 |
+| 系统托盘 | 窗口常驻托盘：左键切换显示，菜单提供显示/隐藏与退出。`✕` 是收进托盘，不是退出。Linux 下 AppIndicator 不派发点击事件，只能走菜单 |
 
 ## 刻意不做
 
@@ -81,6 +82,8 @@ npm run dev            # 仅浏览器，窗口 API 自动降级为空操作
 npm run tauri build
 ```
 
+发布由 CI 完成：推送 `v*.*.*` 标签会触发 `.github/workflows/release.yml`，构建 Windows（msi + nsis）、macOS（通用 dmg）、Linux（deb + AppImage）并挂到草稿 Release。手动 `workflow_dispatch` 只构建不发布。
+
 ## 目录结构
 
 ```
@@ -99,27 +102,41 @@ src/
 ├── lib/
 │   ├── tasks.ts                 # 状态机、DDL 计算、持久化
 │   ├── ddl.ts                   # DDL 文案格式化
+│   ├── debt.ts                  # 逾期欠账计算（欠下天数、倍数、停滞）
 │   ├── prefs.ts                 # 界面偏好
 │   ├── window.ts                # Tauri 窗口封装
 │   └── highlight.ts             # 行脉冲高亮
 ├── i18n/                        # 语言包
 ├── router/                      # hash 路由
 ├── assets/fonts/                # 随包自托管的 Inter + JetBrains Mono
-└── style.css                    # terminal-slate 主题变量
+├── theme.ts                     # terminal-slate 设计 token（唯一来源）
+└── style.css                    # token -> shadcn 变量映射与基础样式
 ```
 
 ## 主题
 
-`terminal-slate` —— 终端灰阶、冷静克制、低装饰性。所有颜色以 `--hq-*` CSS 变量定义在 `src/style.css`，组件内不写死任何色值。圆角基准 6px（`--hq-radius`），按 4/6/8/10px 映射到各档 Tailwind 圆角。
+`terminal-slate` —— 终端灰阶、冷静克制、低装饰性。所有颜色以 `src/theme.ts` 为唯一来源，挂载前注入 `--hq-*` CSS 变量，`src/style.css` 只负责把它们映射到 shadcn 语义变量；组件内不写死任何色值。圆角基准 3px（`--hq-radius`），按 2/3/5/7px 映射到各档 Tailwind 圆角 —— 锋利到像工具，而不是像卡片。
 
 ```css
---hq-bg: #101215;       --hq-accent: #7FA8B8;    /* 主题色：进行中、完成动画 */
---hq-surface: #171A1E;  --hq-warning: #C89A5B;   /* 琥珀：仅用于临近 DDL */
---hq-border: #2A2E33;   --hq-danger: #C4554D;    /* 暗红：仅用于逾期 */
---hq-text: #C9CDD2;     --hq-text-muted: #6B7076;
+--hq-bg: #0E1013;       --hq-accent: #8FBACB;    /* 主题色：进行中、完成动画 */
+--hq-surface: #15181C;  --hq-warning: #D2A263;   /* 琥珀：仅用于临近 DDL */
+--hq-border: #2E343A;   --hq-danger: #CF5B52;    /* 暗红：仅用于逾期 */
+--hq-text: #D9DEE3;     --hq-text-muted: #8B939A;
 ```
 
 支持 `prefers-reduced-motion`：粒子降级为淡出，`CLEAR` 横幅去掉位移，但状态变化从不依赖动画才能被识别。
+
+## 数据
+
+任务、偏好、语言都存在一个纯文本 JSON 文件里，由 Rust 侧写入（先写临时文件再改名，中途崩溃不会留下半截文件）：
+
+| 系统 | 路径 |
+| --- | --- |
+| Windows | `%APPDATA%\com.frank.horiquest\store.json` |
+| macOS | `~/Library/Application Support/com.frank.horiquest/store.json` |
+| Linux | `~/.config/com.frank.horiquest/store.json` |
+
+备份 = 复制这个文件，重置 = 删掉它。设置页「任务数据」里会显示实际路径。旧版本的数据存在 `localStorage`，首次启动会自动迁移进文件，不会丢。
 
 ## 许可
 

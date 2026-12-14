@@ -47,8 +47,10 @@ function submit() {
       class="w-[320px] max-w-[calc(100vw-2rem)] gap-3 rounded-lg border-border bg-hq-bg p-4 shadow-none"
       :show-close-button="false"
     >
-      <DialogHeader class="gap-0.5">
-        <DialogTitle class="text-sm font-medium text-hq-text">{{ t("hud.createTitle") }}</DialogTitle>
+      <DialogHeader class="gap-1">
+        <DialogTitle class="text-sm font-semibold text-hq-text">
+          {{ t("hud.createTitle") }}
+        </DialogTitle>
         <DialogDescription class="text-[11px] text-hq-text-muted">
           {{ t("hud.createDesc") }}
         </DialogDescription>
@@ -58,7 +60,7 @@ function submit() {
         <Input
           v-model="title"
           :placeholder="t('hud.namePlaceholder')"
-          class="h-8 rounded-md border-border bg-hq-surface text-sm shadow-none placeholder:text-hq-text-dim dark:bg-hq-surface focus-visible:ring-1 focus-visible:ring-hq-accent"
+          class="h-9 rounded-sm border-border bg-hq-surface text-sm shadow-none placeholder:text-hq-text-dim dark:bg-hq-surface focus-visible:ring-1 focus-visible:ring-hq-accent"
           autofocus
         />
 
@@ -67,7 +69,7 @@ function submit() {
           <Input
             v-model="due"
             type="date"
-            class="h-8 w-full rounded-md border-border bg-hq-surface text-xs tabular-nums color-scheme:dark focus-visible:ring-1 focus-visible:ring-hq-accent"
+            class="h-9 w-full rounded-sm border-border bg-hq-surface text-[13px] tabular-nums [color-scheme:dark] focus-visible:ring-1 focus-visible:ring-hq-accent"
           />
         </label>
         <p class="text-[10px] text-hq-text-dim">{{ t("hud.dueHint") }}</p>
@@ -76,15 +78,13 @@ function submit() {
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            class="h-7 flex-1 rounded-md text-xs text-hq-text-muted hover:text-hq-text"
+            class="h-9 flex-1 rounded-sm border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
             @click="emit('update:open', false)"
           >{{ t("hud.cancel") }}</Button>
           <Button
             type="submit"
             variant="outline"
-            size="sm"
-            class="h-7 flex-1 rounded-md text-xs"
+            class="h-9 flex-1 rounded-sm border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98] disabled:border-hq-border disabled:bg-transparent disabled:text-hq-text-dim"
             :disabled="!title.trim()"
           >{{ t("hud.submit") }}</Button>
         </DialogFooter>

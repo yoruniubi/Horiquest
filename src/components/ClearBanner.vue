@@ -36,13 +36,14 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
     v-if="visible"
     class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
   >
-    <span class="hq-clear text-xl font-medium text-hq-accent">{{ label }}</span>
+    <span class="hq-clear font-mono text-xl font-medium text-hq-accent">{{ label }}</span>
   </div>
 </template>
 
 <style scoped>
 .hq-clear {
-  letter-spacing: 0.22em;
+  letter-spacing: 0.26em;
+  text-shadow: 0 0 18px var(--hq-accent);
   animation: hq-clear 600ms ease-out both;
 }
 

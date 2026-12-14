@@ -24,32 +24,28 @@ const isActive = computed(() => props.task.status === "active");
 
 <template>
   <div
-    class="group relative mx-1.5 flex h-14 items-center gap-3 rounded-md pr-1.5 pl-2.5 transition-colors duration-120 ease-out hover:bg-hq-surface-hover"
+    class="group relative flex h-14 items-center gap-2.5 pr-2.5 pl-3.5 transition-colors duration-120 ease-out hover:bg-hq-surface-hover"
     :class="[highlight && 'hq-pulse']"
     :data-status="task.status"
   >
     <span
-      class="absolute top-3.5 bottom-3.5 left-0 w-0.75 rounded-full bg-hq-accent transition-opacity duration-150 ease-out"
-      :class="isActive ? 'opacity-100' : 'opacity-0'"
+      class="absolute inset-y-0 left-0 w-0.75 origin-top bg-hq-accent transition-transform duration-150 ease-out"
+      :class="isActive ? 'scale-y-100' : 'scale-y-0'"
     />
 
     <span
-      class="w-3 shrink-0 text-center text-[13px] leading-none"
+      class="w-3 shrink-0 text-center font-mono text-[13px] leading-none"
       :class="isActive ? 'hq-breathe text-hq-accent' : 'text-hq-text-dim'"
     >{{ isActive ? "●" : "○" }}</span>
 
-    <div class="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
-      <span class="truncate text-sm text-hq-text">{{ task.title }}</span>
-      <span class="flex items-center gap-2">
-        <span
-          v-if="isActive"
-          class="text-[11px] text-hq-accent"
-        >{{ t("hud.active") }}</span>
+    <div class="flex min-w-0 flex-1 flex-col justify-center gap-1">
+      <span class="truncate text-sm font-medium text-hq-text">{{ task.title }}</span>
+      <span class="flex items-center">
+        <span v-if="isActive" class="text-[11px] text-hq-accent">{{ t("hud.active") }}</span>
         <Button
           v-else
           variant="ghost"
-          size="xs"
-          class="h-5 px-1.5 text-[11px] text-hq-text-muted hover:bg-hq-surface-active hover:text-hq-text"
+          class="h-6 px-1.5 text-[11px] font-normal text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-active hover:text-hq-text"
           @click="emit('start', task.id)"
         >{{ t("hud.start") }}</Button>
       </span>
@@ -57,14 +53,13 @@ const isActive = computed(() => props.task.status === "active");
 
     <span
       v-if="due"
-      class="shrink-0 text-xs tabular-nums"
+      class="shrink-0 font-mono text-[11px] tabular-nums"
       :class="toneClass[due.tone]"
     >{{ due.text }}</span>
 
     <Button
       variant="ghost"
-      size="xs"
-      class="h-6 shrink-0 px-2 text-[11px] text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-active hover:text-hq-text"
+      class="h-7 shrink-0 px-2 text-xs font-normal text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-active hover:text-hq-text active:scale-95"
       @click="emit('complete', task.id)"
     >{{ t("hud.complete") }}</Button>
   </div>
@@ -98,6 +93,7 @@ const isActive = computed(() => props.task.status === "active");
     background-color: var(--hq-surface-active);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .hq-breathe,
   .hq-pulse {
