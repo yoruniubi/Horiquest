@@ -5,7 +5,7 @@
 
 **A task HUD that sits in the corner of your screen and refuses to look away.**
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](README.en.md) · [简体中文](README.md)
 
 ![Tauri](https://img.shields.io/badge/Tauri-2-8fbacb?labelColor=15181c&logo=tauri&logoColor=white)
 ![Vue](https://img.shields.io/badge/Vue-3-8fbacb?labelColor=15181c&logo=vuedotjs&logoColor=white)
@@ -27,13 +27,13 @@ Most to-do apps are either cumbersome to operate or too weak at reminding; once 
 
 Hence Horiquest: a task HUD fixed to a corner of your desktop. It stays within your field of view — not the sort of task manager that can be closed and thereafter disregarded.
 
-It never cheers you on. There are no points, levels or badges, and it does not let you quietly delete an unfinished task either. Anything that has been idle for more than seven days is brought back with a single question — does this still stand? — and the only answers are keep going, shelve it (with a revisit date) or give it up (the debt is frozen where it stands and stays in the ledger for good). Pressure comes from plain text and from an account you cannot avoid. You get two things back: the moment a task is destroyed, and the count of clean days that grows by one for every day you owe nothing — there is no check-in button; the only way to raise it is to not be in debt.
+It never cheers you on. There are no points, levels or badges, and no unfinished task gets to vanish quietly either. Any task can be asked one question — does this still stand? — and the only answers are keep going, discard it (it never should have been written down, so it goes, and nothing is recorded) or give it up (the debt is frozen where it stands and stays in the ledger for good); anything idle for more than seven days gets asked one at a time. Pressure comes from plain text, from a voice that answers back, and from an account you cannot avoid. You get two things back: the moment a task is destroyed, and the count of clean days that grows by one for every day you owe nothing — there is no check-in button; the only way to raise it is to not be in debt.
 
 ## Screenshots
 
 | Task list | Overdue warning | Ledger |
 | --- | --- | --- |
-| <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, abandoned and shelved totals"> |
+| <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, given-up totals and clean days"> |
 
 | Settled | Nothing owed |
 | --- | --- |
@@ -43,7 +43,7 @@ It never cheers you on. There are no points, levels or badges, and it does not l
 
 - **Zero numbers** — no XP, coins, levels, progress bars or achievements. Two figures exist: the debt, and the count of days you have owed nothing. Neither has a check-in button; the only way to improve either is to pay the debt down.
 - **Zero lockout** — it never blocks you from browsing, listening to music or opening other apps.
-- **No delete** — there is no delete key, only three exits that must be signed for: keep, shelve, give up.
+- **Deleting is a signature** — there is no off-hand delete key. A task disappears one way only: answer "does this still stand?" with discard or give up.
 - **Giving up does not settle the debt** — it only freezes it at today's figure. The number never gets prettier.
 
 A task has only two states: open and done. There is no `active`, and single-tasking is not enforced; seven days of idleness triggers the question.
@@ -61,8 +61,7 @@ That one result explains most of what this app does, and most of what it refuses
 | No points, levels or badges | Points and leaderboards raise output but not intrinsic motivation; expected tangible rewards undercut motivation for tasks that are already interesting. The clean-day count is not a reward — it only records how long the debt has been zero, and there is no way to check in | Mekler et al. 2017; Deci et al. 1999 |
 | Every task must carry a deadline | A goal is a reference point; below it you are in the domain of loss, and losses weigh more than equal gains | Heath et al. 1999; Kahneman & Tversky 1979 |
 | Seven days idle forces a settlement | A task that never moves occupies attention and produces no action | Zeigarnik 1927; Ariely & Wertenbroch 2002 |
-| Shelving requires a revisit date | The offloading effect comes from writing a specific plan, not from hiding the task | Masicampo & Baumeister 2011 |
-| Giving up freezes the debt into the ledger | An exit has to leave a mark, or giving up is deletion wearing a ceremony | Kahneman & Tversky 1979; Ariely & Wertenbroch 2002 |
+| Giving up freezes the debt into the ledger | Owning a debt has to cost something. A task that genuinely should never have existed has its own unrecorded exit — discard — and the two must not be blurred | Kahneman & Tversky 1979; Ariely & Wertenbroch 2002 |
 | The bar reports how many tasks are left | Attention goes to the smaller of two sides, accumulated versus remaining, so the frame should follow the smaller side | Koo & Fishbach 2012 |
 | At zero the bar shows `ALL CLEAR` alone | Same slot, framed as what is left to go, so zero reads as progress rather than as blank | Koo & Fishbach 2012 |
 
@@ -91,18 +90,20 @@ That one result explains most of what this app does, and most of what it refuses
 | Task list | One row per task, 56px tall, hairline separators; anything idle for seven days puts its idle count under the title, and clicking that count opens the settle panel |
 | Deadline tones | `N days left` (muted) → `≤3 days` (amber) → `due today` (amber) → `N days overdue` (dark red) |
 | Completion | 120ms highlight → square particles → `CLEAR` and `N days paid off` → row removed, list slides up. Clearing the last of the debt upgrades it to an accent `SETTLED · nothing owed`, with double the particles |
-| Three exits | Any task idle for seven days is questioned one at a time — does this still stand? Keep going resets the idle clock; shelving takes a revisit date and moves the task out of the way with interest paused, returning it to the list on that date; giving up freezes the debt and counts it forever. Tasks that are not yet overdue get only the first two exits |
+| Three exits | The `⋯` at the end of a row opens the question — does this still stand? Keep going resets the idle clock while the debt keeps running; discarding removes the task outright, recording neither debt nor history; giving up freezes the debt and counts it forever. Tasks that are not yet overdue are not offered "give up". Anything idle for seven days is questioned one at a time from the `settle N` button in the footer |
+| Warning voice | The same character speaks at exactly two moments. **In the pressure panel**: on launch and once a day at the configured check time (22:00 by default) — tiered by the longest overdue run (1 / 3 / 7 / 14 days), six lines per tier at the mesugaki setting and three at big sister, drawn from a shuffled bag so nothing repeats within a round; with nothing overdue she stays quiet. **On every completion**: one of five lines when the task was on time, one of five tsundere lines when it paid down debt (three each at big sister), staying on screen for 2s after the 700ms `CLEAR` flash has gone. Settings offer mesugaki / big sister / shut up, mesugaki by default. Wording only — no number ever changes |
 | Deadline reminder | On launch and daily at a configurable time. Opens with the numbers that hurt: total days owed, tasks late, longest overdue, worst ratio, plus per-task `overdue / planned / ×over / idle`. Never auto-dismisses |
 | Tasks left in the title bar | One line, always there: `6 left · the tightest one`. It reports only how many tasks remain and which one is tightest; at zero it becomes an accent `ALL CLEAR` |
-| Ledger | On the settings page: current debt, seven-day change (paying down shows in the accent colour), a thirty-day debt curve (one point per day), how many tasks were given up and for how many days, how many are shelved, days clean and the best run |
+| Ledger | On the settings page: current debt, seven-day change (paying down shows in the accent colour), a thirty-day debt curve (one point per day), how many tasks were given up and for how many days, days clean and the best run |
 | Deadline required | Work without a deadline is not a debt; creating a task requires a date |
 | Persistence | One plain JSON file per machine — `store.json` in the OS config dir, hand-editable. No accounts, no network |
 | i18n | 简体中文 / English, switchable at runtime |
+| Dark / light | Three choices in settings: follow the system, dark, or light. Dark is near-black; light is paper white with ink text. Defaults to following the system, and switches the moment your OS does |
 | System tray | The window lives in the tray: left-click toggles it, the menu offers show/hide and quit. `−` hides to the tray, `✕` quits (flushing the store first), Alt+F4 hides. On Linux, AppIndicator delivers no click events, so the menu is the only way in |
 
 ## Deliberately not included
 
-Priority, categories, tags, subtasks, search, sorting, statistics, achievements, theme switching, accounts, cloud sync, screen lockout, pomodoro, white noise.
+Priority, categories, tags, subtasks, search, sorting, statistics, achievements, accounts, cloud sync, screen lockout, pomodoro, white noise.
 
 ## Getting started
 

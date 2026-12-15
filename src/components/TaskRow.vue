@@ -32,12 +32,10 @@ const stale = computed(() => idle.value >= STALE_DAYS);
   >
     <div class="flex min-w-0 flex-1 flex-col justify-center gap-1">
       <span class="truncate text-sm font-medium text-hq-text">{{ task.title }}</span>
-      <button
+      <span
         v-if="stale"
-        type="button"
-        class="w-fit cursor-pointer text-[10px] tabular-nums text-hq-danger/70 transition-colors duration-120 ease-out hover:text-hq-danger"
-        @click="emit('settle', task.id)"
-      >{{ t("dialog.idleDays", { n: idle }) }}</button>
+        class="w-fit text-[10px] tabular-nums text-hq-danger/70"
+      >{{ t("dialog.idleDays", { n: idle }) }}</span>
     </div>
 
     <span
@@ -51,6 +49,12 @@ const stale = computed(() => idle.value >= STALE_DAYS);
       class="h-7 shrink-0 px-2 text-xs font-normal text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-active hover:text-hq-text active:scale-95"
       @click="emit('complete', task.id)"
     >{{ t("hud.complete") }}</Button>
+
+    <Button
+      variant="ghost"
+      class="size-7 shrink-0 rounded-btn p-0 text-[13px] leading-none font-normal text-hq-text-dim transition-colors duration-120 ease-out hover:bg-hq-surface-active hover:text-hq-text active:scale-95"
+      @click="emit('settle', task.id)"
+    >⋯</Button>
   </div>
 </template>
 

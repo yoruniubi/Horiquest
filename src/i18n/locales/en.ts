@@ -42,6 +42,26 @@ export default {
     settledFrozen: "{n}d abandoned, still owed",
   },
 
+  // lines are separated by § — vue-i18n condenses newlines, and | is plural syntax
+  taunt: {
+    full: {
+      d1: "One day late and already panicking? Zako~§Ehh~ something due yesterday is still here? So weak~§Ehehe, playing dead on day one? Typical zako old man~§Can't even hold one day, zako onii-chan~§Such a small thing and you still owe it. Poor thing~§Oh? Still untouched? Zako~",
+      d3: "{n} days late, zako. Forget how to be a person?§Ehh~ {n} days. You sounded so confident back then, didn't you?§Ha~ can't finish it in this much time? Zako after all~§Another day, zako onii-chan. Ehehe, this is fun~§{n} days and still pretending not to see it, shameless zako~§Poor thing~ {n} days late and acting like it does not exist~",
+      d7: "{n} days and still pretending not to see it, zako~§Are you going to enshrine that IOU? Ehehe~§Over a week, zako. Keep going and it will take your name~§Ehh~ {n} days. Still struggling, zako old man?§So weak~ you have not even touched it, have you?§{n} days. Planning to owe it forever, zako-chan?",
+      d14: "{n} days. Saving it for the next life, zako?§Ehehe, owing that much and still sleeping fine. Impressive, zako~§Want me to change the due date to next life, zako~§{n} days — enough to raise a plant and kill it, zako~§This is not procrastination anymore, it is a collection, zako~§{n} days. Did you forget this exists, zako?",
+      reverse: "Hmph... so you actually did it. Must be luck, zako~§D-don't think that earns you praise, zako~§It's done, so... it is not like I was worried~§Oh... you really finished it. Even a zako tries sometimes~§Debt paid... don't keep me waiting this long again~",
+      done: "Oh, on time. ...Fine, I guess, zako~§Quick this time, huh. Ehehe~§Done? Next one, don't get smug~§Hm, that is how it should go, zako~§On time and expecting praise? Not giving any~",
+    },
+    mild: {
+      d1: "Something was due yesterday and it is still here. No rush, let's look at it together.§Another day went by. Want to open it now?§Yesterday's item is still waiting. I'll sit with you, okay?",
+      d3: "This one is {n} days late. Want me to help you break it into small steps?§{n} days late, still willing to do it? It is okay to say no.§{n} days. How about five minutes on it?",
+      d7: "This has been waiting {n} days. Maybe it no longer matters?§Over a week. Want to decide again — do it, or discard it?§{n} days and you have not touched it. Is it hard to start?",
+      d14: "This one is {n} days late. Did you forget, or have you been avoiding it?§{n} days. Leaving it will not make it lighter. Let's close it out together.§It has been weighing on you this long. Want to deal with it now?",
+      reverse: "It is done. Good job.§That was hard. Debt is paid, take a rest.§Paid off. Slowly does it, you did well.",
+      done: "Done. Good.§On time. Nice work.§There. That is all it took.",
+    },
+  },
+
   dialog: {
     opening: "You didn't do it again today.",
     remaining: "{n}d left for 【{title}】.",
@@ -63,16 +83,15 @@ export default {
   settle: {
     question: "Does this still stand?",
     keep: "Keep it",
-    shelve: "Shelve",
+    discard: "Discard",
     abandon: "Give up",
-    revisit: "Revisit",
-    shelveHint: "Moves to shelved and interest pauses; it returns on the revisit date.",
     cancel: "Back",
-    confirmShelve: "Shelve it",
+    confirmDiscard: "Discard it",
     confirmAbandon: "Give up",
+    discardHint: "Deleted for good. No debt, nothing in the ledger, no pressure reminder.",
     abandonHint: "Debt frozen at {n}d, kept in the ledger for good. Cannot be undone.",
     more: "{n} more stalling the same way.",
-    noAbandon: "Not overdue yet, so it cannot be given up. Shelve it or keep it.",
+    noAbandon: "Not overdue yet, so there is no debt to own. Discard it or keep it.",
   },
 
   ledger: {
@@ -83,7 +102,6 @@ export default {
     today: "today",
     empty: "No history yet. The line starts tomorrow.",
     abandoned: "{n} given up, {d}d owed",
-    shelved: "{n} shelved",
     clean: "{n}d clean",
     best: "best {n}d",
   },
@@ -93,6 +111,16 @@ export default {
     description: "Set your preferences",
     language: "Language",
     languageDesc: "Switch the interface language. Applies immediately.",
+    appearance: "Appearance",
+    appearanceDesc: "Follow system switches whenever your OS does.",
+    tone: "Voice",
+    toneDesc: "Who speaks when you are overdue. Wording only, never a number.",
+    toneFull: "Mesugaki",
+    toneMild: "Big sister",
+    toneOff: "Shut up",
+    themeSystem: "System",
+    themeDark: "Dark",
+    themeLight: "Light",
     ddlCheck: "Daily deadline check",
     ddlCheckDesc: "Checks unfinished tasks and shows a reminder at the set time.",
     ddlCheckOff: "Off",

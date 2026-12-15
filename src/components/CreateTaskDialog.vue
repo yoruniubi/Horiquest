@@ -84,7 +84,7 @@ function submit() {
             type="date"
             :min="minDate"
             :aria-invalid="invalid || undefined"
-            class="h-9 w-full rounded-btn border-border bg-hq-surface text-[13px] tabular-nums color-scheme:dark focus-visible:ring-1 focus-visible:ring-hq-accent"
+            class="h-9 w-full rounded-btn border-border bg-hq-surface text-[13px] tabular-nums focus-visible:ring-1 focus-visible:ring-hq-accent"
             @input="invalid = false"
           />
         </label>

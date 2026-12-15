@@ -10,7 +10,7 @@ import { cleanDays, recordToday } from "@/lib/ledger";
 import { prefs, setCollapsed } from "@/lib/prefs";
 import { closePressure, runDailyCheck, showPressure } from "@/lib/pressure";
 import { closeSettle } from "@/lib/settle";
-import { openTasks, pendingCount, releaseShelved } from "@/lib/tasks";
+import { openTasks, pendingCount } from "@/lib/tasks";
 import { applyCollapsed, hideWindow, quitApp } from "@/lib/window";
 
 const { t } = useI18n();
@@ -57,12 +57,10 @@ watch(collapsed, (value) => {
 
 onMounted(() => {
   void applyCollapsed(collapsed.value);
-  releaseShelved();
   recordToday();
   showPressure();
   runDailyCheck();
   setInterval(() => {
-    releaseShelved();
     recordToday();
     tick.value += 1;
     runDailyCheck();
@@ -200,9 +198,9 @@ onMounted(() => {
   border-radius: var(--radius-lg);
 }
 
-/* 常态透明浮在桌面上，靠文字阴影保证可读 */
+/* 折叠状态浮在桌面上，光晕颜色由主题决定：深色底用黑晕，浅色底用白晕 */
 .text-shadow {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 12px rgb(0 0 0 / 0.6);
+  text-shadow: var(--hq-text-shadow);
 }
 
 .hq-unfold {

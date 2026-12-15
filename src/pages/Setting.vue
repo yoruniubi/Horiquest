@@ -5,11 +5,14 @@ import DebtSparkline from "@/components/DebtSparkline.vue";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { currentLocale, setLocale, type AppLocale } from "@/i18n";
+import { setThemeMode } from "@/lib/appearance";
 import { abandonedDebt } from "@/lib/debt";
 import { bestDays, cleanDays, ledger, owedNow } from "@/lib/ledger";
-import { prefs, setDdlCheckTime } from "@/lib/prefs";
+import { prefs, setDdlCheckTime, setTone } from "@/lib/prefs";
+import type { Tone } from "@/lib/taunt";
 import { storePath } from "@/lib/storage";
-import { pendingCount, shelvedTasks, tasks } from "@/lib/tasks";
+import { pendingCount, tasks } from "@/lib/tasks";
+import type { ThemeMode } from "@/theme";
 
 const { t } = useI18n();
 
@@ -17,6 +20,20 @@ const locales: { value: AppLocale; label: string }[] = [
   { value: "zh-CN", label: "简体中文" },
   { value: "en", label: "English" },
 ];
+
+const themes = computed<{ value: ThemeMode; label: string }[]>(() => [
+  { value: "system", label: t("setting.themeSystem") },
+  { value: "dark", label: t("setting.themeDark") },
+  { value: "light", label: t("setting.themeLight") },
+]);
+const activeTheme = computed(() => prefs.value.theme);
+
+const tones = computed<{ value: Tone; label: string }[]>(() => [
+  { value: "full", label: t("setting.toneFull") },
+  { value: "mild", label: t("setting.toneMild") },
+  { value: "off", label: t("setting.toneOff") },
+]);
+const activeTone = computed(() => prefs.value.tone);
 
 const activeLocale = computed(() => currentLocale());
 const checkTime = computed({
@@ -32,7 +49,6 @@ onMounted(async () => {
 const points = computed(() => ledger.value.map((point) => point.owed));
 const owed = computed(() => owedNow());
 const frozen = computed(() => abandonedDebt(tasks.value));
-const shelved = computed(() => shelvedTasks.value.length);
 
 const clean = computed(() => cleanDays());
 const best = computed(() => bestDays());
@@ -49,41 +65,80 @@ const delta7 = computed(() => {
 <template>
   <ScrollArea class="min-h-0 flex-1">
     <div class="flex flex-col gap-3.5 p-3">
-      <section class="flex flex-col gap-2">
+      <section class="flex flex-col gap-3">
         <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("ledger.title") }}</h2>
         <div class="flex items-baseline gap-2">
           <span
-            class="text-[22px] leading-none tabular-nums"
+            class="text-xl leading-none font-semibold tracking-[-0.01em] tabular-nums"
             :class="owed > 0 ? 'text-hq-danger' : 'text-hq-accent'"
           >{{ owed > 0 ? t("ledger.owed", { n: owed }) : t("app.owedNone") }}</span>
           <span
             v-if="delta7 !== null"
-            class="text-[10px] tabular-nums"
+            class="text-[11px] tabular-nums"
             :class="delta7.startsWith('+') ? 'text-hq-danger' : 'text-hq-accent'"
           >{{ t("ledger.delta7", { n: delta7 }) }}</span>
         </div>
-        <DebtSparkline :points="points" />
-        <div v-if="points.length >= 2" class="flex justify-between text-[9px] tabular-nums text-hq-text-dim">
-          <span>{{ t("ledger.oldest", { n: points.length }) }}</span>
-          <span>{{ t("ledger.today") }}</span>
+        <div class="flex flex-col gap-1.5">
+          <DebtSparkline :points="points" />
+          <div
+            v-if="points.length >= 2"
+            class="flex justify-between text-[11px] tabular-nums text-hq-text-muted"
+          >
+            <span>{{ t("ledger.oldest", { n: points.length }) }}</span>
+            <span>{{ t("ledger.today") }}</span>
+          </div>
+          <p v-else class="text-[11px] text-hq-text-muted">{{ t("ledger.empty") }}</p>
         </div>
-        <p v-else class="text-[11px] text-hq-text-dim">{{ t("ledger.empty") }}</p>
-        <div
-          v-if="frozen.count > 0 || shelved > 0"
-          class="flex flex-col gap-0.5 text-[10px] leading-relaxed tabular-nums text-hq-text-dim"
-        >
+        <div class="flex flex-col gap-1.5 text-[11px] leading-none tabular-nums text-hq-text-muted">
           <span v-if="frozen.count > 0">{{ t("ledger.abandoned", { n: frozen.count, d: frozen.days }) }}</span>
-          <span v-if="shelved > 0">{{ t("ledger.shelved", { n: shelved }) }}</span>
-        </div>
-        <div
-          v-if="best > 0 || clean > 1"
-          class="flex flex-col gap-0.5 text-[10px] leading-relaxed tabular-nums"
-        >
-          <span :class="clean > 0 ? 'text-hq-accent' : 'text-hq-text-dim'">
-            {{ t("ledger.clean", { n: clean }) }}<span v-if="best > 0" class="text-hq-text-dim">
+          <span v-if="best > 0 || clean > 1" :class="clean > 0 ? 'text-hq-accent' : 'text-hq-text-muted'">
+            {{ t("ledger.clean", { n: clean }) }}<span v-if="best > 0" class="text-hq-text-muted">
               · {{ t("ledger.best", { n: best }) }}</span>
           </span>
         </div>
+      </section>
+
+      <Separator class="bg-hq-border" />
+
+      <section class="flex flex-col gap-2">
+        <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.appearance") }}
+        </h2>
+        <div class="flex gap-1.5">
+          <button
+            v-for="item in themes"
+            :key="item.value"
+            type="button"
+            class="h-8 flex-1 cursor-pointer rounded-btn border text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
+            :class="
+              activeTheme === item.value
+                ? 'border-hq-accent/70 bg-hq-accent/10 text-hq-accent'
+                : 'border-hq-border text-hq-text-muted hover:border-hq-border-hover hover:text-hq-text'
+            "
+            @click="setThemeMode(item.value)"
+          >{{ item.label }}</button>
+        </div>
+        <p class="text-[11px] text-hq-text-dim">{{ t("setting.appearanceDesc") }}</p>
+      </section>
+
+      <Separator class="bg-hq-border" />
+
+      <section class="flex flex-col gap-2">
+        <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.tone") }}</h2>
+        <div class="flex gap-1.5">
+          <button
+            v-for="item in tones"
+            :key="item.value"
+            type="button"
+            class="h-8 flex-1 cursor-pointer rounded-btn border text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
+            :class="
+              activeTone === item.value
+                ? 'border-hq-accent/70 bg-hq-accent/10 text-hq-accent'
+                : 'border-hq-border text-hq-text-muted hover:border-hq-border-hover hover:text-hq-text'
+            "
+            @click="setTone(item.value)"
+          >{{ item.label }}</button>
+        </div>
+        <p class="text-[11px] text-hq-text-dim">{{ t("setting.toneDesc") }}</p>
       </section>
 
       <Separator class="bg-hq-border" />
@@ -117,7 +172,7 @@ const delta7 = computed(() => {
           <input
             v-model="checkTime"
             type="time"
-            class="h-8 flex-1 rounded-btn border border-hq-border bg-hq-surface px-2 text-[13px] tabular-nums text-hq-text color-scheme:dark focus:border-hq-accent focus:outline-none"
+            class="h-8 flex-1 rounded-btn border border-hq-border bg-hq-surface px-2 text-[13px] tabular-nums text-hq-text focus:border-hq-accent focus:outline-none"
           />
           <button
             type="button"

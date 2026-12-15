@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ClearBanner from "@/components/ClearBanner.vue";
 import CreateTaskDialog from "@/components/CreateTaskDialog.vue";
@@ -9,6 +9,7 @@ import SettlePanel from "@/components/SettlePanel.vue";
 import TaskRow from "@/components/TaskRow.vue";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { now, tick } from "@/lib/clock";
 import { pulseTask, pulseTaskId } from "@/lib/highlight";
 import { openOwed, owedNow, recordToday } from "@/lib/ledger";
 import { closePressure, pressureOpen } from "@/lib/pressure";
@@ -17,7 +18,6 @@ import { addTask, completeTask, dateInputToDueAt, daysUntil, openTasks } from "@
 
 const { t } = useI18n();
 
-const now = ref(Date.now());
 const createOpen = ref(false);
 const pressureTasks = computed(() => openTasks.value);
 
@@ -28,8 +28,6 @@ const clearSeq = ref(0);
 const paid = ref(0);
 const settled = ref(false);
 const settledFrozen = ref(0);
-
-let clockTimer: ReturnType<typeof setInterval> | undefined;
 
 const isEmpty = computed(() => openTasks.value.length === 0);
 const stale = computed(() => staleTasks(openTasks.value, now.value));
@@ -92,16 +90,11 @@ function onSettleWorst() {
 }
 
 function onSettled() {
-  now.value = Date.now();
+  tick();
   recordToday();
 }
 
-onMounted(() => {
-  clockTimer = setInterval(() => (now.value = Date.now()), 60_000);
-});
-
 onBeforeUnmount(() => {
-  clearInterval(clockTimer);
   closeSettle();
 });
 </script>

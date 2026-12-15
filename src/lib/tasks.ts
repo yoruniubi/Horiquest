@@ -1,10 +1,11 @@
 import { computed, ref, watch } from "vue";
+import { now as clock } from "./clock";
 import { getItem, setItem } from "./storage";
 
 const STORAGE_KEY = "horiquest:tasks:v1";
 export const DAY_MS = 86_400_000;
 
-export type TaskStatus = "pending" | "shelved" | "abandoned";
+export type TaskStatus = "pending" | "abandoned";
 export type DueTone = "muted" | "warning" | "danger";
 
 export interface Task {
@@ -15,8 +16,6 @@ export interface Task {
   touchedAt: number | null;
   completedAt: number | null;
   dueAt: number | null;
-  /** 挂账后的回看日；到点自动回到列表 */
-  shelvedUntil: number | null;
   /** 放弃那一刻定格的欠账天数；不再增长 */
   debtDays: number | null;
 }
@@ -25,7 +24,7 @@ function makeId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-const STATUSES: TaskStatus[] = ["pending", "shelved", "abandoned"];
+const STATUSES: TaskStatus[] = ["pending", "abandoned"];
 
 function isTask(value: unknown): value is Task {
   if (typeof value !== "object" || value === null) return false;
@@ -33,23 +32,23 @@ function isTask(value: unknown): value is Task {
   return (
     typeof t.id === "string" &&
     typeof t.title === "string" &&
-    (STATUSES.includes(t.status as TaskStatus) || t.status === "active") &&
+    (STATUSES.includes(t.status as TaskStatus) || t.status === "active" || t.status === "shelved") &&
     typeof t.createdAt === "number" &&
     (t.dueAt === null || typeof t.dueAt === "number")
   );
 }
 
 function normalize(task: Task): Task {
+  // 旧数据里的 active / shelved 都不存在了，回落成 pending，免得任务凭空消失
+  const raw = task.status as string;
   return {
     id: task.id,
     title: task.title,
-    // 旧数据里的 active 已经不存在了，回落成 pending，免得任务消失
-    status: (task.status as string) === "active" ? "pending" : task.status,
+    status: raw === "abandoned" ? "abandoned" : "pending",
     createdAt: task.createdAt,
     touchedAt: typeof task.touchedAt === "number" ? task.touchedAt : null,
     completedAt: typeof task.completedAt === "number" ? task.completedAt : null,
     dueAt: task.dueAt,
-    shelvedUntil: typeof task.shelvedUntil === "number" ? task.shelvedUntil : null,
     debtDays: typeof task.debtDays === "number" ? task.debtDays : null,
   };
 }
@@ -112,7 +111,7 @@ function isOpen(task: Task): boolean {
 }
 
 export const openTasks = computed<Task[]>(() => {
-  const now = Date.now();
+  const now = clock.value;
   return tasks.value
     .filter(isOpen)
     .slice()
@@ -126,10 +125,6 @@ export const openTasks = computed<Task[]>(() => {
       return a.dueAt - b.dueAt;
     });
 });
-
-export const shelvedTasks = computed<Task[]>(() =>
-  tasks.value.filter((t) => t.status === "shelved"),
-);
 
 export const abandonedTasks = computed<Task[]>(() =>
   tasks.value.filter((t) => t.status === "abandoned"),
@@ -148,7 +143,6 @@ export function addTask(title: string, dueAt: number): Task | null {
     touchedAt: null,
     completedAt: null,
     dueAt,
-    shelvedUntil: null,
     debtDays: null,
   };
   tasks.value.push(task);
@@ -171,13 +165,11 @@ export function keepTask(id: string): boolean {
   return true;
 }
 
-/** 挂账：移出列表，债务暂停，到回看日自动回来。 */
-export function shelveTask(id: string, until: number): boolean {
-  const task = tasks.value.find((t) => t.id === id);
-  if (!task || !isOpen(task)) return false;
-  task.status = "shelved";
-  task.shelvedUntil = until;
-  task.touchedAt = Date.now();
+/** 作废：这条本来就不该建，直接消失，不记欠账也不留痕。 */
+export function cancelTask(id: string): boolean {
+  const index = tasks.value.findIndex((t) => t.id === id);
+  if (index === -1) return false;
+  tasks.value.splice(index, 1);
   return true;
 }
 
@@ -190,20 +182,6 @@ export function abandonTask(id: string): boolean {
   task.debtDays = overdue;
   task.touchedAt = Date.now();
   return true;
-}
-
-/** 回看日到了的挂账任务回到列表；返回释放条数。 */
-export function releaseShelved(now = Date.now()): number {
-  let released = 0;
-  for (const task of tasks.value) {
-    if (task.status !== "shelved") continue;
-    if (task.shelvedUntil === null || task.shelvedUntil > now) continue;
-    task.status = "pending";
-    task.shelvedUntil = null;
-    task.touchedAt = now;
-    released += 1;
-  }
-  return released;
 }
 
 export { tasks };

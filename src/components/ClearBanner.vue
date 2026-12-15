@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from "vue";
+import { prefs } from "@/lib/prefs";
+import { rotate } from "@/lib/taunt";
 import { useI18n } from "vue-i18n";
 
 const props = defineProps<{ count: number; paid: number; settled?: boolean; frozen?: number }>();
@@ -8,6 +10,9 @@ const emit = defineEmits<{ done: [] }>();
 const { t } = useI18n();
 
 const visible = ref(false);
+const line = ref("");
+// 横幅 700ms 就闪完了，那句话要留够能读完的时间
+const LINE_MS = 2000;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
 watch(
@@ -15,13 +20,17 @@ watch(
   (count) => {
     if (count <= 0) return;
     visible.value = true;
+    const tone = prefs.value.tone;
+    const key = props.paid > 0 ? "reverse" : "done";
+    line.value =
+      tone === "off" ? "" : rotate(key, t(`taunt.${tone}.${key}`).split("§"));
     clearTimeout(hideTimer);
     hideTimer = setTimeout(
       () => {
         visible.value = false;
         emit("done");
       },
-      props.settled ? 950 : 700,
+      line.value ? LINE_MS : props.settled ? 950 : 700,
     );
   },
   { immediate: true },
@@ -33,7 +42,7 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
 <template>
   <div
     v-if="visible"
-    class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+    class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5"
   >
     <span
       class="hq-clear flex flex-col items-center gap-1.5"
@@ -51,6 +60,11 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
         {{ t("clear.paid", { n: paid }) }}
       </span>
     </span>
+    <span
+      v-if="line"
+      class="hq-taunt text-[11px] text-hq-text-muted"
+      :style="{ '--hq-line-ms': `${LINE_MS}ms` }"
+    >{{ line }}</span>
   </div>
 </template>
 
@@ -87,8 +101,30 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
   }
 }
 
+.hq-taunt {
+  animation: hq-taunt var(--hq-line-ms, 2000ms) ease-out both;
+}
+
+@keyframes hq-taunt {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  8% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hq-clear {
+  .hq-clear,
+  .hq-taunt {
     animation: none;
     opacity: 1;
   }

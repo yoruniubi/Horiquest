@@ -1,19 +1,28 @@
 import { ref, watch } from "vue";
+import type { ThemeMode } from "../theme";
+import type { Tone } from "./taunt";
 import { getItem, setItem } from "./storage";
 
 const STORAGE_KEY = "horiquest:prefs:v1";
 
 export interface Prefs {
   collapsed: boolean;
+  theme: ThemeMode;
   ddlCheckTime: string;
   lastCheckDate: string;
+  tone: Tone;
 }
 
 const DEFAULTS: Prefs = {
   collapsed: false,
+  theme: "system",
   ddlCheckTime: "22:00",
   lastCheckDate: "",
+  tone: "full",
 };
+
+const THEMES: ThemeMode[] = ["system", "dark", "light"];
+const TONES: Tone[] = ["full", "mild", "off"];
 
 function loadPrefs(): Prefs {
   try {
@@ -22,10 +31,12 @@ function loadPrefs(): Prefs {
     const parsed = JSON.parse(raw) as Partial<Prefs>;
     return {
       collapsed: typeof parsed.collapsed === "boolean" ? parsed.collapsed : DEFAULTS.collapsed,
+      theme: THEMES.includes(parsed.theme as ThemeMode) ? (parsed.theme as ThemeMode) : DEFAULTS.theme,
       ddlCheckTime:
         typeof parsed.ddlCheckTime === "string" ? parsed.ddlCheckTime : DEFAULTS.ddlCheckTime,
       lastCheckDate:
         typeof parsed.lastCheckDate === "string" ? parsed.lastCheckDate : DEFAULTS.lastCheckDate,
+      tone: TONES.includes(parsed.tone as Tone) ? (parsed.tone as Tone) : DEFAULTS.tone,
     };
   } catch {
     return { ...DEFAULTS };
@@ -42,6 +53,14 @@ export function initPrefs() {
 
 export function setCollapsed(collapsed: boolean) {
   prefs.value.collapsed = collapsed;
+}
+
+export function setTheme(theme: ThemeMode) {
+  prefs.value.theme = theme;
+}
+
+export function setTone(tone: Tone) {
+  prefs.value.tone = tone;
 }
 
 export function setDdlCheckTime(time: string) {

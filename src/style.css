@@ -73,7 +73,7 @@
   --sidebar-ring: var(--hq-accent);
 }
 
-/* Horiquest 常驻深色；.dark 与 :root 一致，使 shadcn-vue 的 dark: 变体生效。 */
+/* 颜色由 src/theme.ts 按深浅色写入 --hq-*，.dark 只负责让 shadcn-vue 的 dark: 变体生效。 */
 .dark {
   --background: var(--hq-bg);
   --foreground: var(--hq-text);
@@ -173,6 +173,7 @@
   }
 
   html {
+    /* prefs 就绪前的默认值，applyTheme 会用 inline style 覆盖 */
     color-scheme: dark;
     background: transparent;
   }

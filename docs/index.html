@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Horiquest — 钉在桌面角落的任务 HUD</title>
 <meta name="description" content="Horiquest 是常驻屏幕角落、拒绝把视线移开的任务 HUD。没有积分、没有等级、没有删除键，任务只能被完成。" />
-<meta name="theme-color" content="#0e1013" />
+<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)" />
 <link rel="icon" href="./logo.png" />
 <style>
   @font-face {
@@ -35,10 +36,36 @@
     --text: #d9dee3;
     --muted: #8b939a;
     --dim: #4e565e;
+    --accent-hover: #a5c9d6;
+    --header-bg: rgb(14 16 19 / 0.88);
+    --danger-rgb: 207 91 82;
+    --selection: rgb(143 186 203 / 0.24);
     --radius: 3px;
     --mono: "JetBrains Mono", ui-monospace, "Microsoft YaHei UI", "PingFang SC", monospace;
     --body: "Inter", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
     color-scheme: dark;
+  }
+
+  /* 浅色：跟应用浅色主题同一套账纸色，只跟系统走，不做手动开关 */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f3f2ee;
+      --surface: #e9e6de;
+      --surface-hover: #e2ded4;
+      --border: #d3cfc4;
+      --border-strong: #b0aa9c;
+      --accent: #2f6b7d;
+      --warning: #9a6a24;
+      --danger: #b5342b;
+      --text: #16181a;
+      --muted: #5c6268;
+      --dim: #8d9198;
+      --accent-hover: #27606f;
+      --header-bg: rgb(243 242 238 / 0.88);
+      --danger-rgb: 181 52 43;
+      --selection: rgb(47 107 125 / 0.18);
+      color-scheme: light;
+    }
   }
 
   * { box-sizing: border-box; }
@@ -56,7 +83,7 @@
     text-rendering: optimizeLegibility;
   }
 
-  ::selection { background: rgb(143 186 203 / 0.24); }
+  ::selection { background: var(--selection); }
 
   a { color: var(--text); text-decoration: none; }
 
@@ -85,7 +112,7 @@
     top: 0;
     z-index: 10;
     border-bottom: 1px solid var(--border);
-    background: rgb(14 16 19 / 0.88);
+    background: var(--header-bg);
     backdrop-filter: blur(8px);
   }
 
@@ -185,11 +212,11 @@
   .btn-primary {
     background: var(--accent);
     border-color: var(--accent);
-    color: #0e1013;
+    color: var(--bg);
     font-weight: 600;
   }
 
-  .btn-primary:hover { background: #a5c9d6; border-color: #a5c9d6; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
   .specs {
     display: flex;
@@ -278,8 +305,8 @@
   .debt {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border: 1px solid rgb(207 91 82 / 0.4);
-    background: rgb(207 91 82 / 0.05);
+    border: 1px solid rgb(var(--danger-rgb) / 0.4);
+    background: rgb(var(--danger-rgb) / 0.05);
     margin-bottom: 24px;
   }
 
@@ -291,7 +318,7 @@
     padding: 18px 8px;
   }
 
-  .debt div + div { border-left: 1px solid rgb(207 91 82 / 0.25); }
+  .debt div + div { border-left: 1px solid rgb(var(--danger-rgb) / 0.25); }
 
   .debt b {
     font-family: var(--mono);
@@ -542,7 +569,7 @@
       </div>
 
       <div class="sec-head" style="margin-top: 44px;">
-        <h3 class="mono" style="font-size: 13px; letter-spacing: 0.08em; margin: 0; color: var(--text);">停滞七天，它来问一句「这条还成立吗」</h3>
+        <h3 class="mono" style="font-size: 13px; letter-spacing: 0.08em; margin: 0; color: var(--text);">它来问一句「这条还成立吗」</h3>
       </div>
       <dl class="tenets">
         <div class="tenet">
@@ -550,8 +577,8 @@
           <dd>还在做。停滞计时归零，欠账照算——时间不会因为你重新开始而退回。</dd>
         </div>
         <div class="tenet">
-          <dt>挂账</dt>
-          <dd>现在做不了，但要写明回看日期。任务离开列表，债务暂停，到期自动回到原位。</dd>
+          <dt>作废</dt>
+          <dd>这件事本来就不该建。直接删掉，不记欠账，也不进总账——账只收你真的打算做的事。</dd>
         </div>
         <div class="tenet">
           <dt>放弃</dt>
@@ -559,7 +586,7 @@
         </div>
       </dl>
       <p class="not" style="margin-top: 18px;">
-        未到期的任务只给前两个出口。债还没到期，就谈不上放弃。
+        行尾的 <code>⋯</code> 随时能问这一句，停滞满七天的则会被主动逐条追问。未到期的任务没有「放弃」——债还没到期，就谈不上认账。
       </p>
 
       <div class="shots two" style="margin-top: 40px;">
@@ -612,7 +639,7 @@
         </div>
         <div class="tenet">
           <dt>无删除</dt>
-          <dd>没有删除键，只有三个签字出口：继续、挂账、放弃。任务只有「未完成」和「已完成」，没有「进行中」。</dd>
+          <dd>任务只有「未完成」和「已完成」，没有「进行中」。也没有随手可点的删除键：消失只有一条路——回答「这条还成立吗」，选择作废或放弃。</dd>
         </div>
         <div class="tenet">
           <dt>放弃不减债</dt>
@@ -645,7 +672,11 @@
           </tr>
           <tr>
             <th>结算三出口</th>
-            <td>停滞满七天逐条质询：继续 / 挂账（写明回看日）/ 放弃（欠账定格，永久计入总账）。未逾期的任务只给前两个出口。</td>
+            <td>行尾 <code>⋯</code> 打开质询：继续 / 作废（不记欠账，直接删掉）/ 放弃（欠账定格，永久计入总账）。未逾期的任务没有「放弃」；停滞满七天的会被逐条追问。</td>
+          </tr>
+          <tr>
+            <th>提醒语气</th>
+            <td>同一个角色只在两处开口：压力面板（启动时与每日到点检查，按最长逾期 1 / 3 / 7 / 14 天换档，每档六句、洗牌随机不重复），以及每次点「完成」（按时五句、还债五句，比 <code>CLEAR</code> 横幅多留两秒）。设置里可切 <code>雌小鬼 / 大姐姐 / 闭嘴</code>。只换措辞，不动数字。</td>
           </tr>
           <tr>
             <th>标题栏剩余</th>
@@ -653,7 +684,7 @@
           </tr>
           <tr>
             <th>总账</th>
-            <td>当前欠账、近七天增减、三十天欠账曲线、累计放弃件数与定格天数、挂账件数。</td>
+            <td>当前欠账、近七天增减、三十天欠账曲线、累计放弃件数与定格天数、连续无欠账天数。</td>
           </tr>
           <tr>
             <th>DDL 必填</th>
@@ -668,6 +699,10 @@
             <td>一个纯文本 <code>store.json</code>，放在系统配置目录。无账号、无网络请求，可备份可手改。</td>
           </tr>
           <tr>
+            <th>深色 / 浅色</th>
+            <td>设置里三档：跟随系统、深色、浅色。深色近黑，浅色取账纸白底墨字，默认跟随系统。</td>
+          </tr>
+          <tr>
             <th>国际化</th>
             <td>简体中文 / English，运行时切换，托盘菜单同步。</td>
           </tr>
@@ -678,7 +713,7 @@
         </tbody>
       </table>
       <p class="not" style="margin-top: 24px;">
-        刻意不做：优先级、分类、标签、子任务、搜索、排序、统计、成就、主题切换、账号、云同步、锁屏、番茄钟、白噪音。
+        刻意不做：优先级、分类、标签、子任务、搜索、排序、统计、成就、账号、云同步、锁屏、番茄钟、白噪音。
       </p>
     </div>
   </section>

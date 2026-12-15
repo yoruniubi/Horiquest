@@ -4,48 +4,26 @@ import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
 import { debtOf } from "@/lib/debt";
 import { closeSettle } from "@/lib/settle";
-import {
-  abandonTask,
-  dateInputToDueAt,
-  idleDays,
-  keepTask,
-  shelveTask,
-  type Task,
-} from "@/lib/tasks";
+import { abandonTask, cancelTask, idleDays, keepTask, type Task } from "@/lib/tasks";
 
 const props = defineProps<{ task: Task; now: number; more: number }>();
 const emit = defineEmits<{ settled: [] }>();
 
 const { t } = useI18n();
 
-const step = ref<"ask" | "shelve" | "abandon">("ask");
+const step = ref<"ask" | "abandon" | "discard">("ask");
 
-function dateValue(ts: number): string {
-  const d = new Date(ts);
-  const m = `${d.getMonth() + 1}`.padStart(2, "0");
-  const day = `${d.getDate()}`.padStart(2, "0");
-  return `${d.getFullYear()}-${m}-${day}`;
-}
-
-const DEFAULT_REVISIT = 7 * 86_400_000;
-const revisit = ref(dateValue(Date.now() + DEFAULT_REVISIT));
-
-// 换一条任务就退回第一问，别把上一条的步骤和日期带过来
+// 换一条任务就退回第一问，别把上一条的步骤带过来
 watch(
   () => props.task.id,
   () => {
     step.value = "ask";
-    revisit.value = dateValue(Date.now() + DEFAULT_REVISIT);
   },
 );
 
 const idle = computed(() => idleDays(props.task, props.now));
 const debt = computed(() => debtOf(props.task, props.now));
 const frozen = computed(() => debt.value?.overdueDays ?? 0);
-const canShelve = computed(() => {
-  const until = dateInputToDueAt(revisit.value);
-  return until !== null && until > Date.now();
-});
 
 const meta = computed(() => {
   const parts = [t("dialog.idleDays", { n: idle.value })];
@@ -69,15 +47,13 @@ function keep() {
   done();
 }
 
-function shelve() {
-  const until = dateInputToDueAt(revisit.value);
-  if (until === null || until <= Date.now()) return;
-  shelveTask(props.task.id, until);
+function abandon() {
+  abandonTask(props.task.id);
   done();
 }
 
-function abandon() {
-  abandonTask(props.task.id);
+function discard() {
+  cancelTask(props.task.id);
   done();
 }
 </script>
@@ -104,30 +80,21 @@ function abandon() {
         <Button
           variant="ghost"
           class="h-9 rounded-btn border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
-          @click="step = 'shelve'"
-        >{{ t("settle.shelve") }}</Button>
+          @click="step = 'discard'"
+        >{{ t("settle.discard") }}</Button>
         <Button
           v-if="frozen > 0"
           variant="ghost"
           class="h-9 rounded-btn border border-hq-danger/40 text-[13px] font-normal text-hq-danger hover:bg-hq-danger/10 hover:text-hq-danger active:scale-[0.98]"
           @click="step = 'abandon'"
         >{{ t("settle.abandon") }}</Button>
-        <p v-else class="text-[10px] leading-snug text-hq-text-dim">{{ t("settle.noAbandon") }}</p>
+        <p v-else class="text-[11px] leading-snug text-hq-text-dim">{{ t("settle.noAbandon") }}</p>
       </div>
     </template>
 
-    <template v-else-if="step === 'shelve'">
+    <template v-else-if="step === 'discard'">
       <div class="flex flex-col gap-2">
-        <div class="flex items-center gap-2">
-          <span class="shrink-0 text-[11px] text-hq-text-muted">{{ t("settle.revisit") }}</span>
-          <input
-            v-model="revisit"
-            type="date"
-            :min="dateValue(Date.now())"
-            class="h-8 w-full rounded-btn border border-hq-border bg-hq-surface px-2 font-mono text-[12px] tabular-nums text-hq-text color-scheme:dark focus:border-hq-accent focus:outline-none"
-          />
-        </div>
-        <p class="text-[11px] leading-snug text-hq-text-dim">{{ t("settle.shelveHint") }}</p>
+        <p class="text-[11px] leading-snug text-hq-text-muted">{{ t("settle.discardHint") }}</p>
         <div class="flex gap-2">
           <Button
             variant="ghost"
@@ -136,10 +103,9 @@ function abandon() {
           >{{ t("settle.cancel") }}</Button>
           <Button
             variant="ghost"
-            class="h-9 flex-1 rounded-btn border border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98] disabled:opacity-40 disabled:hover:bg-hq-accent/10"
-            :disabled="!canShelve"
-            @click="shelve"
-          >{{ t("settle.confirmShelve") }}</Button>
+            class="h-9 flex-1 rounded-btn border border-hq-border-hover bg-hq-surface-hover text-[13px] font-normal text-hq-text hover:bg-hq-surface-active hover:text-hq-text active:scale-[0.98]"
+            @click="discard"
+          >{{ t("settle.confirmDiscard") }}</Button>
         </div>
       </div>
     </template>
