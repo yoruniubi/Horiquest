@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Horiquest — 钉在桌面角落的任务 HUD</title>
+<meta name="description" content="Horiquest 是常驻屏幕角落、拒绝把视线移开的任务 HUD。没有积分、没有等级、没有删除键，任务只能被完成。" />
+<meta name="theme-color" content="#0e1013" />
+<link rel="icon" href="./logo.png" />
+<style>
+  @font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url("./fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  }
+
+  :root {
+    --bg: #0e1013;
+    --surface: #15181c;
+    --surface-hover: #1b1f24;
+    --border: #2e343a;
+    --border-strong: #464e57;
+    --accent: #8fbacb;
+    --warning: #d2a263;
+    --danger: #cf5b52;
+    --text: #d9dee3;
+    --muted: #8b939a;
+    --dim: #4e565e;
+    --radius: 3px;
+    --mono: "JetBrains Mono", ui-monospace, "Microsoft YaHei UI", "PingFang SC", monospace;
+    --body: "Inter", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--bg); }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection { background: rgb(143 186 203 / 0.24); }
+
+  a { color: var(--text); text-decoration: none; }
+
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* ── 顶栏 ─────────────────────────────────────────── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+    background: rgb(14 16 19 / 0.88);
+    backdrop-filter: blur(8px);
+  }
+
+  header .wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 56px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+  }
+
+  .brand img { width: 20px; height: 20px; display: block; }
+
+  .ver {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1px 5px;
+  }
+
+  header nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  header nav a:hover { color: var(--text); }
+
+  /* ── 首屏 ─────────────────────────────────────────── */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 56px;
+    align-items: center;
+    padding: 72px 0 64px;
+  }
+
+  h1 {
+    margin: 14px 0 18px;
+    font-size: clamp(30px, 4.4vw, 46px);
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 46ch;
+    color: var(--muted);
+  }
+
+  .lede strong { color: var(--text); font-weight: 500; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 28px 0 22px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0e1013;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover { background: #a5c9d6; border-color: #a5c9d6; }
+
+  .specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  .specs span + span::before {
+    content: "/";
+    padding: 0 8px;
+    color: var(--border-strong);
+  }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  /* ── 分节 ─────────────────────────────────────────── */
+  section { border-top: 1px solid var(--border); padding: 64px 0; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .sec-head h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .sec-head .idx {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  .sec-head .note {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  /* 截图三连 */
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  .shots.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 680px; }
+
+  .shots figure { margin: 0; }
+
+  .shots figcaption {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .shots figcaption b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  /* 欠账读数 */
+  .debt {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid rgb(207 91 82 / 0.4);
+    background: rgb(207 91 82 / 0.05);
+    margin-bottom: 24px;
+  }
+
+  .debt div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 18px 8px;
+  }
+
+  .debt div + div { border-left: 1px solid rgb(207 91 82 / 0.25); }
+
+  .debt b {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--danger);
+  }
+
+  .debt span {
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+
+  .cols p { margin: 0 0 14px; color: var(--muted); }
+  .cols p:last-child { margin-bottom: 0; }
+
+  /* 信条 */
+  .tenets { display: grid; gap: 0; border-top: 1px solid var(--border); }
+
+  .tenet {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tenet dt {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--text);
+  }
+
+  .tenet dd { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* 功能表 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+  th, td {
+    text-align: left;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    width: 200px;
+    padding-right: 24px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  td { color: var(--muted); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1px 5px;
+  }
+
+  .not { color: var(--dim); font-size: 14px; margin: 0; }
+
+  /* 下载 */
+  .dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    border: 1px solid var(--border);
+  }
+
+  .dl div { padding: 20px; }
+  .dl div + div { border-left: 1px solid var(--border); }
+
+  .dl b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .dl span { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0 48px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+  footer .spacer { margin-left: auto; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 48px 0; }
+    .hero .shot-col { max-width: 320px; }
+    .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shots figure:last-child:nth-child(odd) { grid-column: span 2; max-width: 320px; }
+    .cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .tenet { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .dl { grid-template-columns: minmax(0, 1fr); }
+    .dl div + div { border-left: 0; border-top: 1px solid var(--border); }
+    th { width: auto; }
+    section { padding: 44px 0; }
+  }
+
+  @media (max-width: 560px) {
+    .shots { grid-template-columns: minmax(0, 1fr); }
+    .shots figure:last-child { grid-column: auto; }
+    .debt b { font-size: 20px; }
+    header nav { gap: 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img src="./logo.png" alt="" />
+      HORIQUEST
+    </a>
+    <span class="ver mono">v0.1.0</span>
+    <nav>
+      <a href="#shots">界面</a>
+      <a href="#features">功能</a>
+      <a href="#download">下载</a>
+      <a href="https://github.com/yoruniubi/Horiquest">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="label">task hud · 常驻置顶</span>
+        <h1>钉在桌面角落的<br /><em>任务 HUD</em></h1>
+        <p class="lede">
+          多数 todo 应用要么操作繁琐，要么提醒力度不足；任务一多，清单便容易失控。
+          Horiquest <strong>始终停留在视野之内</strong>，而不是那种关闭之后便可置之不理的任务管理器。
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#download">下载</a>
+          <a class="btn" href="https://github.com/yoruniubi/Horiquest">查看源码</a>
+        </div>
+        <div class="specs">
+          <span>320 × 420</span>
+          <span>无边框透明</span>
+          <span>本地 store.json</span>
+          <span>无账号</span>
+        </div>
+      </div>
+      <div class="shot-col">
+        <img class="shot" src="./screenshots/list.png" width="320" height="420"
+             alt="Horiquest 主界面：任务列表、DDL 四档、进行中标记" />
+      </div>
+    </div>
+  </div>
+
+  <section id="shots">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="idx mono">01</span>
+        <h2>界面</h2>
+        <span class="note">320 × 420 / 折叠后 40px</span>
+      </div>
+      <div class="shots">
+        <figure>
+          <img class="shot" src="./screenshots/list.png" width="320" height="420" alt="任务列表" />
+          <figcaption>
+            <b>任务列表</b>
+            一行一任务，发丝级分隔线。进行中的任务带 3px 强调色竖条。
+          </figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="./screenshots/pressure.png" width="320" height="420" alt="逾期提醒" />
+          <figcaption>
+            <b>逾期提醒</b>
+            欠下多少天、拖了几倍，逐条列出来。不自动消失。
+          </figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="./screenshots/settle.png" width="320" height="420" alt="结算" />
+          <figcaption>
+            <b>结算</b>
+            停滞满七天的任务逐条质询，答案只有三个，且都要签字。
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="idx mono">02</span>
+        <h2>逾期是有账可算的</h2>
+      </div>
+      <div class="debt">
+        <div><b>20</b><span>欠下(天)</span></div>
+        <div><b>2</b><span>逾期(项)</span></div>
+        <div><b>12</b><span>最长(天)</span></div>
+        <div><b>4.0×</b><span>最高(倍)</span></div>
+      </div>
+      <div class="cols">
+        <div>
+          <p>
+            提醒不说「你有任务没做完」，而是把账摊开：所有逾期任务加起来欠了多少天，
+            最长的一件拖了多久，原本计划三天的事实际用掉了多少天。
+          </p>
+          <p>
+            每一条都写着 <code>逾期 12 天</code> · <code>计划 3 天</code> ·
+            <code>拖了 4 倍</code> · <code>停滞 15 天</code>。数据全部来自任务自身的时间戳，不需要你额外记录什么。
+          </p>
+        </div>
+        <div>
+          <p>
+            窗口关掉之后压力也不会消失：标题栏常驻一行 <code>欠 20 天 · 整理错题</code>，
+            总欠账和最紧的那条并排。不打开任何东西，也知道自己欠着账。
+          </p>
+          <p>
+            它不会自动消失，也不会在你折叠窗口时再弹一次——折叠就是明确地表示「现在不想看」。
+          </p>
+        </div>
+      </div>
+
+      <div class="sec-head" style="margin-top: 44px;">
+        <h3 class="mono" style="font-size: 13px; letter-spacing: 0.08em; margin: 0; color: var(--text);">停滞七天，它来问一句「这条还成立吗」</h3>
+      </div>
+      <dl class="tenets">
+        <div class="tenet">
+          <dt>继续</dt>
+          <dd>还在做。停滞计时归零，欠账照算——时间不会因为你重新开始而退回。</dd>
+        </div>
+        <div class="tenet">
+          <dt>挂账</dt>
+          <dd>现在做不了，但要写明回看日期。任务离开列表，债务暂停，到期自动回到原位。</dd>
+        </div>
+        <div class="tenet">
+          <dt>放弃</dt>
+          <dd>欠账定格在今天，此后永久计入总账。放弃不会让数字变小，只会让它不再增长。</dd>
+        </div>
+      </dl>
+      <p class="not" style="margin-top: 18px;">
+        未到期的任务只给前两个出口。债还没到期，就谈不上放弃。
+      </p>
+
+      <div class="shots two" style="margin-top: 40px;">
+        <figure>
+          <img class="shot" src="./screenshots/ledger.png" width="320" height="420" alt="总账" />
+          <figcaption>
+            <b>总账</b>
+            每天记一个点，三十天连成一条线。放弃过的任务定格在账上，不会消失。
+          </figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="./screenshots/clean.png" width="320" height="420" alt="无欠账" />
+          <figcaption>
+            <b>无欠账</b>
+            欠账归零时，标题栏改报连续清账天数。已放弃的旧账仍留在总账里，不再阻止清账。
+          </figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="./screenshots/clear.png" width="320" height="420" alt="完成" />
+          <figcaption>
+            <b>完成</b>
+            <code>CLEAR</code> 与 <code>欠账 −N 天</code>。不涨经验，只把这一笔勾掉。
+          </figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="./screenshots/settled.png" width="320" height="420" alt="结清" />
+          <figcaption>
+            <b>结清</b>
+            清掉最后一笔未结清逾期：横幅换成强调色的 <code>结清</code>，字距与光晕放大，粒子加倍。
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="idx mono">03</span>
+        <h2>设计信条</h2>
+      </div>
+      <dl class="tenets">
+        <div class="tenet">
+          <dt>零数值</dt>
+          <dd>没有 XP、金币、等级、进度条、成就。数字只有两个：欠账，和欠账归零后累加的清账天数。两者都没有打卡入口，只能靠还债变好看。</dd>
+        </div>
+        <div class="tenet">
+          <dt>零锁屏</dt>
+          <dd>不限制你查资料、听歌、开其他应用。它只占着视野里的一小块。</dd>
+        </div>
+        <div class="tenet">
+          <dt>无删除</dt>
+          <dd>没有删除键，只有三个签字出口：继续、挂账、放弃。允许多个任务同时进行。</dd>
+        </div>
+        <div class="tenet">
+          <dt>放弃不减债</dt>
+          <dd>放弃只是把欠账定格在当下那天。数字不会因此变好看，这是它唯一不肯妥协的地方。</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="idx mono">04</span>
+        <h2>功能</h2>
+        <span class="note">只做这些</span>
+      </div>
+      <table>
+        <tbody>
+          <tr>
+            <th>置顶窗口</th>
+            <td>无边框、透明、320×420，可折叠为 40px 标题条；折叠态保持半透明，不遮挡桌面。</td>
+          </tr>
+          <tr>
+            <th>DDL 四档</th>
+            <td>剩 N 天（灰）→ ≤3 天（琥珀）→ 今天截止（琥珀）→ 已逾期 N 天（暗红）。</td>
+          </tr>
+          <tr>
+            <th>完成结算</th>
+            <td>120ms 高亮 → 小方块粒子 → <code>CLEAR</code> 与 <code>欠账 −N 天</code> → 行移除、列表上移。清掉最后一笔未结清逾期时升级为强调色的 <code>结清</code>。</td>
+          </tr>
+          <tr>
+            <th>结算三出口</th>
+            <td>停滞满七天逐条质询：继续 / 挂账（写明回看日）/ 放弃（欠账定格，永久计入总账）。未逾期的任务只给前两个出口。</td>
+          </tr>
+          <tr>
+            <th>标题栏欠账</th>
+            <td>常驻一行 <code>欠 N 天 · 最紧那条</code>，含已放弃任务的定格部分。不打开任何面板也在视线里。</td>
+          </tr>
+          <tr>
+            <th>总账</th>
+            <td>当前欠账、近七天增减、三十天欠账曲线、累计放弃件数与定格天数、挂账件数。</td>
+          </tr>
+          <tr>
+            <th>DDL 必填</th>
+            <td>没有期限的事不构成债，创建任务必须选日期。</td>
+          </tr>
+          <tr>
+            <th>DDL 提醒</th>
+            <td>启动时与每日可配置时刻检查，直接摆出欠账数据，不自动消失。</td>
+          </tr>
+          <tr>
+            <th>本地持久化</th>
+            <td>一个纯文本 <code>store.json</code>，放在系统配置目录。无账号、无网络请求，可备份可手改。</td>
+          </tr>
+          <tr>
+            <th>国际化</th>
+            <td>简体中文 / English，运行时切换，托盘菜单同步。</td>
+          </tr>
+          <tr>
+            <th>系统托盘</th>
+            <td>左键切换显示，<code>−</code> 收进托盘，<code>✕</code> 直接退出（退出前先把数据落盘）。</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="not" style="margin-top: 24px;">
+        刻意不做：优先级、分类、标签、子任务、搜索、排序、统计、成就、主题切换、账号、云同步、锁屏、番茄钟、白噪音。
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="idx mono">05</span>
+        <h2>技术栈</h2>
+      </div>
+      <div class="cols">
+        <p>
+          Tauri 2 · Vue 3 · TypeScript · Vite · Tailwind CSS v4 · shadcn-vue (reka-ui) · vue-router · vue-i18n。
+          安装包体积小，内存占用低，Windows 上跑在系统自带的 WebView2 里。
+        </p>
+        <p>
+          字体随包自托管，不走 CDN：正文 <a href="https://github.com/rsms/inter">Inter</a>，
+          数字与标题栏 <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a>，均为 SIL OFL 1.1。
+          中文回退到系统 UI 字体。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="idx mono">06</span>
+        <h2>下载</h2>
+        <span class="note">由 CI 构建</span>
+      </div>
+      <div class="dl">
+        <div>
+          <b>Windows</b>
+          <span>msi / nsis · x86_64</span>
+        </div>
+        <div>
+          <b>macOS</b>
+          <span>dmg · universal</span>
+        </div>
+        <div>
+          <b>Linux</b>
+          <span>deb / AppImage · x86_64</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/yoruniubi/Horiquest/releases/latest">前往 Releases</a>
+        <a class="btn" href="https://github.com/yoruniubi/Horiquest">GitHub</a>
+      </div>
+      <p class="not">
+        推送 <code>v*.*.*</code> 标签触发构建，产物挂在草稿 Release 上。
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; width: 100%;">
+    <span class="mono">MIT</span>
+    <span>© 2026 Horiquest</span>
+    <span class="spacer"></span>
+    <a href="https://github.com/yoruniubi/Horiquest">GitHub</a>
+    <a href="https://linux.do">Linux.do</a>
+  </div>
+</footer>
+
+</body>
+</html>

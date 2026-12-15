@@ -1,11 +1,13 @@
 export default {
   app: {
     name: "HORIQUEST",
-    unfinished: "{n} 未完成",
-    overdue: "逾期 {n}",
+    owed: "欠 {n} 天",
+    owedNone: "无欠账",
+    clean: "· 连续 {n} 天",
     collapse: "折叠",
     expand: "展开",
-    close: "收进托盘",
+    minimize: "最小化",
+    quit: "退出",
     setting: "设置",
     back: "返回",
   },
@@ -15,15 +17,17 @@ export default {
     emptyDesc: "今天没有悬着的任务。",
     add: "+ 新任务",
     createTitle: "新任务",
-    createDesc: "输入任务名称，DDL 可选。",
+    createDesc: "输入任务名称和 DDL。没有期限的事不构成债。",
     namePlaceholder: "任务名称",
     dueLabel: "DDL",
-    dueHint: "留空表示没有截止日期",
+    dueHint: "必填。到期那天起开始计息。",
+    dueRequired: "没有 DDL 就没有欠账，请选一个日期。",
     submit: "添加",
     cancel: "取消",
     start: "开始",
     active: "进行中",
     complete: "完成",
+    settle: "结算 {n}",
   },
 
   ddl: {
@@ -34,7 +38,10 @@ export default {
 
   clear: {
     banner: "CLEAR",
-    combo: "CLEAR ×{n}",
+    paid: "欠账 −{n} 天",
+    settled: "结清",
+    settledDesc: "欠账清零",
+    settledFrozen: "已放弃的 {n} 天仍在",
   },
 
   dialog: {
@@ -53,6 +60,35 @@ export default {
     factor: "拖了 {n} 倍",
     idleDays: "停滞 {n} 天",
     moreOverdue: "另有 {n} 项逾期未列出。",
+  },
+
+  settle: {
+    question: "这条还成立吗？",
+    keep: "继续做",
+    shelve: "挂账",
+    abandon: "放弃",
+    revisit: "回看日",
+    shelveHint: "移到挂账，债务暂停；到回看日自动回到列表。",
+    cancel: "返回",
+    confirmShelve: "确认挂账",
+    confirmAbandon: "确认放弃",
+    abandonHint: "债务定格在 {n} 天，永久留在总账里，无法撤销。",
+    more: "另有 {n} 条同样停滞。",
+    noAbandon: "还没到期，不能放弃。挂账或继续。",
+  },
+
+  ledger: {
+    title: "总账",
+    owed: "欠 {n} 天",
+    delta7: "近 7 天 {n}",
+    oldest: "近 {n} 天",
+    today: "今天",
+    empty: "还没有记录。明天起会画出欠账走势。",
+    abandoned: "已放弃 {n} 件，欠 {d} 天",
+    shelved: "挂账中 {n} 件",
+    clean: "连续无欠账 {n} 天",
+    best: "最高 {n} 天",
+    next: "距 {m} 天还差 {n} 天",
   },
 
   setting: {

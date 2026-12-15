@@ -1,6 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 
-const LEGACY_KEYS = ["horiquest:tasks:v1", "horiquest:prefs:v1", "horiquest_locale"];
+const PREFIX = "horiquest";
 const FLUSH_DELAY = 200;
 const RETRY_DELAY = 2000;
 
@@ -11,7 +11,9 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 function readLegacy(): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const key of LEGACY_KEYS) {
+  for (let i = 0; i < localStorage.length; i += 1) {
+    const key = localStorage.key(i);
+    if (!key || !key.startsWith(PREFIX)) continue;
     const value = localStorage.getItem(key);
     if (value !== null) out[key] = value;
   }
@@ -63,6 +65,13 @@ export async function hydrate() {
     memory = legacy;
     await flush();
   }
+}
+
+/** 退出前调用：把还没落盘的改动立刻写下去。 */
+export async function flushNow() {
+  if (timer === undefined) return;
+  clearTimeout(timer);
+  await flush();
 }
 
 export function getItem(key: string): string | null {

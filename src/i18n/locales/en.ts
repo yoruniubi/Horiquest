@@ -1,11 +1,13 @@
 export default {
   app: {
     name: "HORIQUEST",
-    unfinished: "{n} open",
-    overdue: "{n} late",
+    owed: "{n}d owed",
+    owedNone: "no debt",
+    clean: "· {n}d clean",
     collapse: "Collapse",
     expand: "Expand",
-    close: "Hide to tray",
+    minimize: "Minimize",
+    quit: "Quit",
     setting: "Settings",
     back: "Back",
   },
@@ -15,15 +17,17 @@ export default {
     emptyDesc: "Nothing hanging over you today.",
     add: "+ New task",
     createTitle: "New task",
-    createDesc: "Enter a task name. Deadline is optional.",
+    createDesc: "A name and a deadline. Work without one is not a debt.",
     namePlaceholder: "Task name",
     dueLabel: "Deadline",
-    dueHint: "Leave empty for no deadline",
+    dueHint: "Required. Interest starts the day it is due.",
+    dueRequired: "No deadline, no debt. Pick a date.",
     submit: "Add",
     cancel: "Cancel",
     start: "Start",
     active: "Active",
     complete: "Done",
+    settle: "Settle {n}",
   },
 
   ddl: {
@@ -34,7 +38,10 @@ export default {
 
   clear: {
     banner: "CLEAR",
-    combo: "CLEAR ×{n}",
+    paid: "{n}d paid off",
+    settled: "SETTLED",
+    settledDesc: "nothing owed",
+    settledFrozen: "{n}d abandoned, still owed",
   },
 
   dialog: {
@@ -53,6 +60,35 @@ export default {
     factor: "{n}× over",
     idleDays: "idle {n}d",
     moreOverdue: "{n} more overdue, not listed.",
+  },
+
+  settle: {
+    question: "Does this still stand?",
+    keep: "Keep it",
+    shelve: "Shelve",
+    abandon: "Give up",
+    revisit: "Revisit",
+    shelveHint: "Moves to shelved and interest pauses; it returns on the revisit date.",
+    cancel: "Back",
+    confirmShelve: "Shelve it",
+    confirmAbandon: "Give up",
+    abandonHint: "Debt frozen at {n}d, kept in the ledger for good. Cannot be undone.",
+    more: "{n} more stalling the same way.",
+    noAbandon: "Not overdue yet, so it cannot be given up. Shelve it or keep it.",
+  },
+
+  ledger: {
+    title: "Ledger",
+    owed: "{n}d owed",
+    delta7: "{n} in 7d",
+    oldest: "last {n}d",
+    today: "today",
+    empty: "No history yet. The line starts tomorrow.",
+    abandoned: "{n} given up, {d}d owed",
+    shelved: "{n} shelved",
+    clean: "{n}d clean",
+    best: "best {n}d",
+    next: "{n}d to {m}d",
   },
 
   setting: {

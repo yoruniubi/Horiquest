@@ -2,6 +2,7 @@ import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
 import i18n, { initLocale } from "./i18n";
+import { initLedger, recordToday } from "./lib/ledger";
 import { initPrefs } from "./lib/prefs";
 import { hydrate } from "./lib/storage";
 import { initTasks } from "./lib/tasks";
@@ -14,6 +15,8 @@ async function bootstrap() {
   initTasks();
   initPrefs();
   initLocale();
+  initLedger();
+  recordToday();
 
   createApp(App).use(router).use(i18n).mount("#app");
 }

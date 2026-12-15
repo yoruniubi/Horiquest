@@ -6,21 +6,24 @@ const props = defineProps<{
   y: number;
   width: number;
   height: number;
+  strong?: boolean;
 }>();
 
 const emit = defineEmits<{ done: [] }>();
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const shades = ["var(--hq-accent)", "var(--hq-text)", "var(--hq-text-muted)"];
-const count = 8 + Math.floor(Math.random() * 5);
+const shades = props.strong
+  ? ["var(--hq-accent)", "var(--hq-accent)", "var(--hq-text)"]
+  : ["var(--hq-accent)", "var(--hq-text)", "var(--hq-text-muted)"];
+const count = (props.strong ? 12 : 8) + Math.floor(Math.random() * 5);
 
 const particles = computed(() =>
   reduced
     ? []
     : Array.from({ length: count }, (_, i) => {
         const angle = ((30 + (Math.random() * 50 - 25)) * Math.PI) / 180;
-        const distance = 28 + Math.random() * 52;
+        const distance = (props.strong ? 40 : 28) + Math.random() * (props.strong ? 72 : 52);
         return {
           left: `${props.x + Math.random() * (props.width - 6)}px`,
           top: `${props.y + Math.random() * (props.height - 6)}px`,

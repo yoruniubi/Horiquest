@@ -76,6 +76,11 @@ fn write_store(app: AppHandle, data: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn quit_app(app: AppHandle) {
+    app.exit(0);
+}
+
+#[tauri::command]
 fn store_path(app: AppHandle) -> Result<String, String> {
     Ok(resolve_store_path(&app)?.display().to_string())
 }
@@ -87,7 +92,8 @@ pub fn run() {
             set_tray_locale,
             read_store,
             write_store,
-            store_path
+            store_path,
+            quit_app
         ])
         .setup(|app| {
             let handle = app.handle();

@@ -4,54 +4,42 @@ import { useI18n } from "vue-i18n";
 import ClearBanner from "@/components/ClearBanner.vue";
 import CreateTaskDialog from "@/components/CreateTaskDialog.vue";
 import ParticleBurst from "@/components/ParticleBurst.vue";
-import PressureDialog from "@/components/PressureDialog.vue";
+import PressurePanel from "@/components/PressurePanel.vue";
+import SettlePanel from "@/components/SettlePanel.vue";
 import TaskRow from "@/components/TaskRow.vue";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { pulseTask, pulseTaskId } from "@/lib/highlight";
-import {
-  isCheckTimeReached,
-  prefs,
-  setLastCheckDate,
-  todayKey,
-} from "@/lib/prefs";
-import { addTask, completeTask, dateInputToDueAt, openTasks, startTask } from "@/lib/tasks";
+import { openOwed, owedNow, recordToday } from "@/lib/ledger";
+import { closePressure, pressureOpen } from "@/lib/pressure";
+import { closeSettle, openSettle, openWorstSettle, settleId, staleTasks } from "@/lib/settle";
+import { addTask, completeTask, dateInputToDueAt, daysUntil, openTasks, startTask } from "@/lib/tasks";
 
 const { t } = useI18n();
 
 const now = ref(Date.now());
 const createOpen = ref(false);
-const pressureOpen = ref(false);
 const pressureTasks = computed(() => openTasks.value);
 
 const highlightId = ref("");
 const burst = ref<{ x: number; y: number; width: number; height: number } | null>(null);
 const hasBurst = ref(false);
-const clearCount = ref(0);
+const clearSeq = ref(0);
+const paid = ref(0);
+const settled = ref(false);
+const settledFrozen = ref(0);
 
-let comboCount = 0;
-let lastClearAt = 0;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
-let checkTimer: ReturnType<typeof setInterval> | undefined;
 
 const isEmpty = computed(() => openTasks.value.length === 0);
-
-function showPressure() {
-  if (openTasks.value.some((task) => task.dueAt !== null)) pressureOpen.value = true;
-}
-
-function runDailyCheck() {
-  const { ddlCheckTime, lastCheckDate } = prefs.value;
-  if (!ddlCheckTime) return;
-  if (!isCheckTimeReached(ddlCheckTime, Date.now())) return;
-  const today = todayKey();
-  if (lastCheckDate === today) return;
-  setLastCheckDate(today);
-  showPressure();
-}
+const stale = computed(() => staleTasks(openTasks.value, now.value));
+const settleTask = computed(() => openTasks.value.find((task) => task.id === settleId.value) ?? null);
 
 function onCreated(title: string, due: string) {
-  addTask(title, dateInputToDueAt(due));
+  const dueAt = dateInputToDueAt(due);
+  if (dueAt === null) return;
+  addTask(title, dueAt);
+  recordToday();
 }
 
 function onStart(id: string) {
@@ -61,8 +49,10 @@ function onStart(id: string) {
 function onComplete(id: string) {
   const row = document.querySelector<HTMLElement>(`[data-task-id="${id}"]`);
   const rect = row?.getBoundingClientRect();
+  const task = openTasks.value.find((item) => item.id === id);
+  const owed = task && task.dueAt !== null ? Math.max(0, -daysUntil(task.dueAt)) : 0;
+  const before = openOwed();
 
-  // §6.2：先 120ms 高亮，再碎裂并移除
   highlightId.value = id;
   setTimeout(() => {
     if (rect) {
@@ -73,10 +63,11 @@ function onComplete(id: string) {
     completeTask(id);
     if (highlightId.value === id) highlightId.value = "";
 
-    const gap = Date.now() - lastClearAt;
-    comboCount = gap < 3000 ? comboCount + 1 : 1;
-    lastClearAt = Date.now();
-    clearCount.value = comboCount;
+    paid.value = owed;
+    settled.value = before > 0 && openOwed() === 0;
+    settledFrozen.value = owedNow();
+    clearSeq.value += 1;
+    recordToday();
   }, 120);
 }
 
@@ -86,24 +77,36 @@ function onBurstDone() {
 }
 
 function onClearDone() {
-  clearCount.value = 0;
-  comboCount = 0;
+  clearSeq.value = 0;
 }
 
 function onGoStart(id: string) {
+  closePressure();
   pulseTask(id);
 }
 
+function onSettle(id: string) {
+  closePressure();
+  openSettle(id);
+}
+
+function onSettleWorst() {
+  closePressure();
+  openWorstSettle();
+}
+
+function onSettled() {
+  now.value = Date.now();
+  recordToday();
+}
+
 onMounted(() => {
-  showPressure();
-  runDailyCheck();
   clockTimer = setInterval(() => (now.value = Date.now()), 60_000);
-  checkTimer = setInterval(runDailyCheck, 60_000);
 });
 
 onBeforeUnmount(() => {
   clearInterval(clockTimer);
-  clearInterval(checkTimer);
+  closeSettle();
 });
 </script>
 
@@ -128,20 +131,33 @@ onBeforeUnmount(() => {
             :highlight="highlightId === task.id || pulseTaskId === task.id"
             @start="onStart"
             @complete="onComplete"
+            @settle="onSettle"
           />
         </div>
       </TransitionGroup>
     </ScrollArea>
 
-    <div class="shrink-0 border-t border-hq-border p-2">
+    <div class="flex shrink-0 items-center gap-1.5 border-t border-hq-border p-2">
       <Button
         variant="ghost"
-        class="h-9 w-full justify-start px-2.5 text-[13px] font-normal text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.99]"
+        class="h-9 flex-1 justify-start px-2.5 text-[13px] font-normal text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.99]"
         @click="createOpen = true"
       >{{ t("hud.add") }}</Button>
+      <Button
+        v-if="stale.length"
+        variant="ghost"
+        class="h-9 shrink-0 rounded-sm border border-hq-danger/40 px-2 font-mono text-[11px] font-normal tabular-nums text-hq-danger transition-colors duration-120 ease-out hover:bg-hq-danger/10 hover:text-hq-danger active:scale-[0.98]"
+        @click="onSettleWorst"
+      >{{ t("hud.settle", { n: stale.length }) }}</Button>
     </div>
 
-    <ClearBanner :count="clearCount" @done="onClearDone" />
+    <ClearBanner
+      :count="clearSeq"
+      :paid="paid"
+      :settled="settled"
+      :frozen="settledFrozen"
+      @done="onClearDone"
+    />
 
     <ParticleBurst
       v-if="hasBurst && burst"
@@ -149,16 +165,30 @@ onBeforeUnmount(() => {
       :y="burst.y"
       :width="burst.width"
       :height="burst.height"
+      :strong="settled"
       @done="onBurstDone"
     />
 
+    <Transition name="hq-pressure">
+      <PressurePanel
+        v-if="pressureOpen"
+        :tasks="pressureTasks"
+        :now="now"
+        @go-start="onGoStart"
+      />
+    </Transition>
+
+    <Transition name="hq-pressure">
+      <SettlePanel
+        v-if="settleTask"
+        :task="settleTask"
+        :now="now"
+        :more="Math.max(0, stale.length - 1)"
+        @settled="onSettled"
+      />
+    </Transition>
+
     <CreateTaskDialog v-model:open="createOpen" @submit="onCreated" />
-    <PressureDialog
-      v-model:open="pressureOpen"
-      :tasks="pressureTasks"
-      :now="now"
-      @go-start="onGoStart"
-    />
   </div>
 </template>
 
@@ -180,9 +210,22 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
+.hq-pressure-enter-active,
+.hq-pressure-leave-active {
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+
+.hq-pressure-enter-from,
+.hq-pressure-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hq-list-move,
-  .hq-list-leave-active {
+  .hq-list-leave-active,
+  .hq-pressure-enter-active,
+  .hq-pressure-leave-active {
     transition: none;
   }
 }

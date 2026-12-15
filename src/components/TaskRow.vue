@@ -3,7 +3,8 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
 import { formatDue, toneClass } from "@/lib/ddl";
-import type { Task } from "@/lib/tasks";
+import { STALE_DAYS } from "@/lib/settle";
+import { idleDays, type Task } from "@/lib/tasks";
 
 const props = defineProps<{
   task: Task;
@@ -14,12 +15,15 @@ const props = defineProps<{
 const emit = defineEmits<{
   start: [id: string];
   complete: [id: string];
+  settle: [id: string];
 }>();
 
 const { t } = useI18n();
 
 const due = computed(() => formatDue(t, props.task.dueAt, props.now));
 const isActive = computed(() => props.task.status === "active");
+const idle = computed(() => idleDays(props.task, props.now));
+const stale = computed(() => idle.value >= STALE_DAYS);
 </script>
 
 <template>
@@ -40,7 +44,7 @@ const isActive = computed(() => props.task.status === "active");
 
     <div class="flex min-w-0 flex-1 flex-col justify-center gap-1">
       <span class="truncate text-sm font-medium text-hq-text">{{ task.title }}</span>
-      <span class="flex items-center">
+      <span class="flex items-center gap-1.5">
         <span v-if="isActive" class="text-[11px] text-hq-accent">{{ t("hud.active") }}</span>
         <Button
           v-else
@@ -48,6 +52,12 @@ const isActive = computed(() => props.task.status === "active");
           class="h-6 px-1.5 text-[11px] font-normal text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-active hover:text-hq-text"
           @click="emit('start', task.id)"
         >{{ t("hud.start") }}</Button>
+        <button
+          v-if="stale"
+          type="button"
+          class="cursor-pointer font-mono text-[10px] tabular-nums text-hq-danger/70 transition-colors duration-120 ease-out hover:text-hq-danger"
+          @click="emit('settle', task.id)"
+        >{{ t("dialog.idleDays", { n: idle }) }}</button>
       </span>
     </div>
 

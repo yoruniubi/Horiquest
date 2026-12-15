@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,26 +23,39 @@ const { t } = useI18n();
 
 const title = ref("");
 const due = ref("");
+const invalid = ref(false);
 
-watch(
-  () => props.open,
-  (open) => {
-    if (!open) {
-      title.value = "";
-      due.value = "";
-    }
-  },
-);
+const minDate = computed(() => {
+  const d = new Date();
+  const m = `${d.getMonth() + 1}`.padStart(2, "0");
+  const day = `${d.getDate()}`.padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+});
+
+function reset() {
+  title.value = "";
+  due.value = "";
+  invalid.value = false;
+}
+
+function close() {
+  emit("update:open", false);
+  reset();
+}
 
 function submit() {
   if (!title.value.trim()) return;
+  if (!due.value) {
+    invalid.value = true;
+    return;
+  }
   emit("submit", title.value, due.value);
-  emit("update:open", false);
+  close();
 }
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="(v: boolean) => emit('update:open', v)">
+  <Dialog :open="open" @update:open="(v: boolean) => (v ? emit('update:open', v) : close())">
     <DialogContent
       class="w-[320px] max-w-[calc(100vw-2rem)] gap-3 rounded-lg border-border bg-hq-bg p-4 shadow-none"
       :show-close-button="false"
@@ -69,23 +82,28 @@ function submit() {
           <Input
             v-model="due"
             type="date"
+            :min="minDate"
+            :aria-invalid="invalid || undefined"
             class="h-9 w-full rounded-sm border-border bg-hq-surface text-[13px] tabular-nums [color-scheme:dark] focus-visible:ring-1 focus-visible:ring-hq-accent"
+            @input="invalid = false"
           />
         </label>
-        <p class="text-[10px] text-hq-text-dim">{{ t("hud.dueHint") }}</p>
+        <p class="text-[10px]" :class="invalid ? 'text-hq-danger' : 'text-hq-text-dim'">
+          {{ invalid ? t("hud.dueRequired") : t("hud.dueHint") }}
+        </p>
 
         <DialogFooter class="mt-1 flex-row justify-between gap-2 sm:justify-between">
           <Button
             type="button"
             variant="ghost"
             class="h-9 flex-1 rounded-sm border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
-            @click="emit('update:open', false)"
+            @click="close"
           >{{ t("hud.cancel") }}</Button>
           <Button
             type="submit"
             variant="outline"
             class="h-9 flex-1 rounded-sm border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98] disabled:border-hq-border disabled:bg-transparent disabled:text-hq-text-dim"
-            :disabled="!title.trim()"
+            :disabled="!title.trim() || !due"
           >{{ t("hud.submit") }}</Button>
         </DialogFooter>
       </form>

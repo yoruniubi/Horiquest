@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { ChevronDown, ChevronLeft, Settings, X } from "@lucide/vue";
+import { ChevronDown, ChevronLeft, Minus, Settings, X } from "@lucide/vue";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { summarizeDebt } from "@/lib/debt";
+import { cleanDays, owedNow, recordToday } from "@/lib/ledger";
 import { prefs, setCollapsed } from "@/lib/prefs";
-import { openTasks, overdueCount } from "@/lib/tasks";
-import { applyCollapsed, hideWindow } from "@/lib/window";
+import { closePressure, runDailyCheck, showPressure } from "@/lib/pressure";
+import { closeSettle } from "@/lib/settle";
+import { openTasks, releaseShelved } from "@/lib/tasks";
+import { applyCollapsed, hideWindow, quitApp } from "@/lib/window";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -15,19 +19,55 @@ const router = useRouter();
 
 const collapsed = computed(() => prefs.value.collapsed);
 const isSetting = computed(() => route.name === "Setting");
-const count = computed(() => openTasks.value.length);
-const late = computed(() => overdueCount.value);
+
+const tick = ref(0);
+const owed = computed(() => {
+  void tick.value;
+  return owedNow();
+});
+const clean = computed(() => {
+  void tick.value;
+  return cleanDays();
+});
+const worstTitle = computed(() => {
+  void tick.value;
+  return summarizeDebt(openTasks.value).items[0]?.task.title ?? "";
+});
 
 function toggleCollapse() {
   setCollapsed(!collapsed.value);
 }
 
-function close() {
+function minimize() {
   void hideWindow();
 }
 
-watch(collapsed, (value) => void applyCollapsed(value));
-onMounted(() => void applyCollapsed(collapsed.value));
+function quit() {
+  void quitApp();
+}
+
+// 折叠 = 暂时不想被打扰：把提醒收掉，展开时也不重弹
+watch(collapsed, (value) => {
+  void applyCollapsed(value);
+  if (value) {
+    closePressure();
+    closeSettle();
+  }
+});
+
+onMounted(() => {
+  void applyCollapsed(collapsed.value);
+  releaseShelved();
+  recordToday();
+  showPressure();
+  runDailyCheck();
+  setInterval(() => {
+    releaseShelved();
+    recordToday();
+    tick.value += 1;
+    runDailyCheck();
+  }, 60_000);
+});
 </script>
 
 <template>
@@ -58,19 +98,26 @@ onMounted(() => void applyCollapsed(collapsed.value));
 
         <span
           data-tauri-drag-region
-          class="flex-1 font-mono text-[11px] font-semibold tracking-[0.16em] text-hq-text"
+          class="shrink-0 font-mono text-[11px] font-semibold tracking-[0.16em] text-hq-text"
           :class="collapsed && 'text-shadow'"
         >
           {{ t("app.name") }}
         </span>
 
+        <span v-if="isSetting" class="flex-1" />
+
         <span
-          v-if="!isSetting"
-          class="flex shrink-0 items-center gap-1.5 pr-1 text-[11px] tabular-nums"
+          v-else
+          class="ml-1 flex min-w-0 flex-1 items-baseline gap-1.5 pr-1 text-[11px] tabular-nums"
           :class="collapsed && 'text-shadow'"
         >
-          <span v-if="late > 0" class="text-hq-danger">{{ t("app.overdue", { n: late }) }}</span>
-          <span class="text-hq-text-muted">{{ t("app.unfinished", { n: count }) }}</span>
+          <span class="shrink-0 font-mono" :class="owed > 0 ? 'text-hq-danger' : 'text-hq-accent'">
+            {{ owed > 0 ? t("app.owed", { n: owed }) : t("app.owedNone") }}
+          </span>
+          <span v-if="owed > 0 && worstTitle" class="truncate text-hq-text-muted">· {{ worstTitle }}</span>
+          <span v-else-if="clean > 1" class="truncate text-hq-text-muted">
+            {{ t("app.clean", { n: clean }) }}
+          </span>
         </span>
 
         <div class="flex shrink-0 items-center">
@@ -114,14 +161,29 @@ onMounted(() => void applyCollapsed(collapsed.value));
               <Button
                 variant="ghost"
                 size="icon-xs"
+                class="size-7 text-hq-text-muted hover:bg-hq-surface-hover hover:text-hq-text"
+                :aria-label="t('app.minimize')"
+                @click="minimize"
+              >
+                <Minus />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{{ t("app.minimize") }}</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 class="size-7 text-hq-text-muted hover:bg-hq-surface-hover hover:text-hq-danger"
-                :aria-label="t('app.close')"
-                @click="close"
+                :aria-label="t('app.quit')"
+                @click="quit"
               >
                 <X />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom">{{ t("app.close") }}</TooltipContent>
+            <TooltipContent side="bottom">{{ t("app.quit") }}</TooltipContent>
           </Tooltip>
         </div>
       </header>
