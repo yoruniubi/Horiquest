@@ -3,7 +3,7 @@
 
 # Horiquest
 
-**A task HUD that sits in the corner of your screen and refuses to look away.**
+**一个常驻屏幕角落、拒绝把视线移开的任务 HUD。**
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -21,53 +21,54 @@
 
 ---
 
-## What it is
+## 这是什么
 
-Most to-do apps are either cumbersome to operate or too weak at reminding; once the number of tasks grows, the list quickly spirals out of control. Introducing a full project-management suite for a handful of items is a disproportionate cost.
+多数 todo 应用要么操作繁琐，要么提醒力度不足；任务一多，清单便容易失控。而为了寥寥数件事引入一整套项目管理工具，代价未免过高。
 
-Hence Horiquest: a task HUD fixed to a corner of your desktop. It stays within your field of view — not the sort of task manager that can be closed and thereafter disregarded.
+Horiquest 由此而生：一个固定在桌面角落的任务 HUD。它始终停留在视野之内，而不是那种关闭之后便可置之不理的任务管理器。
 
-It never cheers you on. There are no points, levels or badges, and it does not let you quietly delete an unfinished task either. Anything that has been idle for more than seven days is brought back with a single question — does this still stand? — and the only answers are keep going, shelve it (with a revisit date) or give it up (the debt is frozen where it stands and stays in the ledger for good). Pressure comes from plain text and from an account you cannot avoid. You get two things back: the moment a task is destroyed, and the count of clean days that grows by one for every day you owe nothing — there is no check-in button; the only way to raise it is to not be in debt.
+它不会替你打气，没有积分、等级、徽章，也不允许你悄悄删掉一个没做完的任务。停摆超过七天的任务，它会来问一句「这条还成立吗」，而你必须回答：继续、挂账（写明回看日期）或放弃（欠账定格在当下，此后永久留在总账里）。压力来自平白的文字与一份无法回避的账目。你能拿到的只有两样：任务被销毁的那一下，以及欠账清零后逐日累加的清账天数——后者没有打卡键，唯一提高它的办法是不欠债。
 
-## Screenshots
+## 界面速览
 
-| Task list | Overdue warning | Ledger |
+| 任务列表 | 逾期提醒 | 总账 |
 | --- | --- | --- |
-| <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, abandoned and shelved totals"> |
+| <img src="docs/screenshots/list.png" width="270" alt="任务列表：DDL 四档、停滞天数、底部结算按钮"> | <img src="docs/screenshots/pressure.png" width="270" alt="逾期提醒：欠下天数、逾期项数、最长逾期、最高拖延倍数"> | <img src="docs/screenshots/ledger.png" width="270" alt="总账：当前欠账、近 7 天增减、欠账曲线、累计放弃与挂账"> |
 
-| Settled | Nothing owed |
+| 结清 | 无欠账 |
 | --- | --- |
-| <img src="docs/screenshots/settled.png" width="270" alt="Settled: clearing the last open overdue task turns the banner into an accent SETTLED"> | <img src="docs/screenshots/clean.png" width="270" alt="Nothing owed: the ledger shows days clean and the best run"> |
+| <img src="docs/screenshots/settled.png" width="270" alt="结清：清掉最后一笔未结清逾期，横幅换成强调色的结清"> | <img src="docs/screenshots/clean.png" width="270" alt="无欠账：总账显示连续无欠账天数与最高纪录"> |
 
-## Design tenets
 
-- **Zero numbers** — no XP, coins, levels, progress bars or achievements. Two figures exist: the debt, and the count of days you have owed nothing. Neither has a check-in button; the only way to improve either is to pay the debt down.
-- **Zero lockout** — it never blocks you from browsing, listening to music or opening other apps.
-- **No delete** — there is no delete key, only three exits that must be signed for: keep, shelve, give up.
-- **Giving up does not settle the debt** — it only freezes it at today's figure. The number never gets prettier.
+## 设计信条
 
-A task has only two states: open and done. There is no `active`, and single-tasking is not enforced; seven days of idleness triggers the question.
+- **零数值** —— 没有 XP、金币、等级、进度条、成就。页面上的数字只有两个：欠账，和欠账归零后累加的清账天数。两者都没有打卡入口，只能靠还债变好看。
+- **零锁屏** —— 不限制你查资料、听歌、开其他应用。
+- **无删除** —— 任务没有删除键，只有三个签字出口：继续、挂账、放弃。
+- **放弃不减债** —— 放弃只是把欠账定格在当下那天，数字不会因此变好看。
 
-## Why it works
+任务只有两种状态：未完成与已完成。没有「进行中」，也不强制单任务专注；停滞满 7 天即进入质询。
 
-Horiquest is not a reminder. It is a device for getting unfinished work out of your head. Zeigarnik (1927) found that interrupted tasks stay more active in memory than completed ones. Masicampo and Baumeister (2011) found the release valve: writing a specific plan for an unfinished goal removes the intrusive thoughts and the measurable cognitive cost, **even though the goal is still unfinished.** What the brain asks for is not completion. It is a schedule.
+## 为什么这样设计
 
-That one result explains most of what this app does, and most of what it refuses to do.
+HoriQuest 不是一个提醒器，而是一个把未完成的事从脑子里挪出去的装置。Zeigarnik（1927）发现，被打断的任务在记忆中的激活水平高于已完成的任务；Masicampo 与 Baumeister（2011）找到了泄压阀——**为一个未完成的目标写下具体计划，侵入性思维与可测量的认知损耗就消失了，哪怕目标本身仍未完成。** 大脑要的不是「做完」，是「已经安排好了」。
 
-| Decision | Mechanism | Evidence |
+这一条解释了这个应用为什么这么做，也解释了它为什么拒绝做很多事。
+
+| 设计决策 | 机制 | 依据 |
 | --- | --- | --- |
-| Sits in a corner, never takes focus | Peripheral displays carry information without demanding an attention shift; the goal is awareness, not notification | Matthews et al. 2004; Pousman & Stasko 2006 |
-| Blocks nothing, ever | The overwhelming majority of digital self-control tools block or remove the distraction; that only engages the impulsive system and trains no reflective self-regulation | Lyngs et al. 2019 |
-| No points, levels or badges | Points and leaderboards raise output but not intrinsic motivation; expected tangible rewards undercut motivation for tasks that are already interesting. The clean-day count is not a reward — it only records how long the debt has been zero, and there is no way to check in | Mekler et al. 2017; Deci et al. 1999 |
-| Every task must carry a deadline | A goal is a reference point; below it you are in the domain of loss, and losses weigh more than equal gains | Heath et al. 1999; Kahneman & Tversky 1979 |
-| Seven days idle forces a settlement | A task that never moves occupies attention and produces no action | Zeigarnik 1927; Ariely & Wertenbroch 2002 |
-| Shelving requires a revisit date | The offloading effect comes from writing a specific plan, not from hiding the task | Masicampo & Baumeister 2011 |
-| Giving up freezes the debt into the ledger | An exit has to leave a mark, or giving up is deletion wearing a ceremony | Kahneman & Tversky 1979; Ariely & Wertenbroch 2002 |
-| The bar reports how many tasks are left | Attention goes to the smaller of two sides, accumulated versus remaining, so the frame should follow the smaller side | Koo & Fishbach 2012 |
-| At zero the bar shows `ALL CLEAR` alone | Same slot, framed as what is left to go, so zero reads as progress rather than as blank | Koo & Fishbach 2012 |
+| 常驻角落，从不抢焦点 | 外周显示是在不要求注意转移的前提下承载信息，目标是「知晓」，不是「通知」 | Matthews 等 2004；Pousman & Stasko 2006 |
+| 从不阻断任何东西 | 数字自控工具绝大多数靠阻断或移除干扰源工作，只作用于冲动系统，练不出反思性的自我调节 | Lyngs 等 2019 |
+| 没有积分、等级、徽章 | 点数与排行榜能提升产出，但不提升内在动机；对本身有趣的任务，预期性的有形奖励会削弱动机。清账天数不是奖励，它只记录欠账归零了多久，且无法打卡刷高 | Mekler 等 2017；Deci 等 1999 |
+| 每条任务必须带截止时间 | 目标本身是参照点，低于参照点就处在损失域，而损失比等量收益更重 | Heath 等 1999；Kahneman & Tversky 1979 |
+| 停滞七天必须结算 | 长期不动的任务只占着注意力，不产生任何行动 | Zeigarnik 1927；Ariely & Wertenbroch 2002 |
+| 挂账必须写明回看日期 | 卸载效应来自「写下具体计划」，不来自「把任务藏起来」 | Masicampo & Baumeister 2011 |
+| 放弃之后欠账定格，永久计入总账 | 退出必须留下代价，否则放弃就是伪装成仪式的删除 | Kahneman & Tversky 1979；Ariely & Wertenbroch 2002 |
+| 标题栏报剩余件数 | 注意会指向「已积累」与「剩余」中较小的那一侧，框架就该跟着小的那侧走 | Koo & Fishbach 2012 |
+| 归零时标题栏只留 `ALL CLEAR` | 同一位置报「还剩多少」，把归零读成进展而不是空白 | Koo & Fishbach 2012 |
 
 <details>
-<summary>References</summary>
+<summary>参考文献</summary>
 
 1. ZEIGARNIK B. Über das Behalten von erledigten und unerledigten Handlungen[J]. Psychologische Forschung, 1927, 9(1): 1-85.
 2. MASICAMPO E J, BAUMEISTER R F. Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals[J]. Journal of Personality and Social Psychology, 2011, 101(4): 667-683.
@@ -83,49 +84,48 @@ That one result explains most of what this app does, and most of what it refuses
 
 </details>
 
-## Features
+## 功能
 
 | | |
 |---|---|
-| Always-on-top window | Frameless, transparent, 320×420, collapsible to a 40px title bar that stays see-through until hovered |
-| Task list | One row per task, 56px tall, hairline separators; anything idle for seven days puts its idle count under the title, and clicking that count opens the settle panel |
-| Deadline tones | `N days left` (muted) → `≤3 days` (amber) → `due today` (amber) → `N days overdue` (dark red) |
-| Completion | 120ms highlight → square particles → `CLEAR` and `N days paid off` → row removed, list slides up. Clearing the last of the debt upgrades it to an accent `SETTLED · nothing owed`, with double the particles |
-| Three exits | Any task idle for seven days is questioned one at a time — does this still stand? Keep going resets the idle clock; shelving takes a revisit date and moves the task out of the way with interest paused, returning it to the list on that date; giving up freezes the debt and counts it forever. Tasks that are not yet overdue get only the first two exits |
-| Deadline reminder | On launch and daily at a configurable time. Opens with the numbers that hurt: total days owed, tasks late, longest overdue, worst ratio, plus per-task `overdue / planned / ×over / idle`. Never auto-dismisses |
-| Tasks left in the title bar | One line, always there: `6 left · the tightest one`. It reports only how many tasks remain and which one is tightest; at zero it becomes an accent `ALL CLEAR` |
-| Ledger | On the settings page: current debt, seven-day change (paying down shows in the accent colour), a thirty-day debt curve (one point per day), how many tasks were given up and for how many days, how many are shelved, days clean and the best run |
-| Deadline required | Work without a deadline is not a debt; creating a task requires a date |
-| Persistence | One plain JSON file per machine — `store.json` in the OS config dir, hand-editable. No accounts, no network |
-| i18n | 简体中文 / English, switchable at runtime |
-| System tray | The window lives in the tray: left-click toggles it, the menu offers show/hide and quit. `−` hides to the tray, `✕` quits (flushing the store first), Alt+F4 hides. On Linux, AppIndicator delivers no click events, so the menu is the only way in |
+| 置顶窗口 | 无边框、透明、320×420，可折叠为 40px 标题条；折叠态保持半透明，不遮挡桌面 |
+| 任务列表 | 一行一任务，行高 56px，发丝级分隔线；停滞满 7 天的任务把停滞天数摆在标题下面，点它直接进结算 |
+| DDL 四档 | `剩 N 天`（灰）→ `≤3 天`（琥珀）→ `今天截止`（琥珀）→ `已逾期 N 天`（暗红） |
+| 完成结算 | 120ms 高亮 → 小方块粒子 → `CLEAR` 与 `欠账 −N 天` → 行移除、列表上移。清掉最后一笔欠账时升级为强调色的 `结清 · 欠账清零`，粒子加倍 |
+| 结算三出口 | 停滞满 7 天的任务逐条质询「这条还成立吗」。继续（停滞计时归零）/ 挂账（写明回看日，债务暂停但仍在册，到期自动回到列表）/ 放弃（欠账定格，永久计入总账，不可撤销）。尚未逾期的任务只给前两个出口 |
+| DDL 提醒 | 启动时 + 每日可配置时刻检查。面板直接摆数据：欠下总天数、逾期项数、最长逾期、最高拖延倍数，逐条列出 `逾期 / 计划 / 拖了几倍 / 停滞几天`。不自动消失 |
+| 标题栏剩余 | 常驻一行 `剩 N 件 · <最紧那条>`，只报还剩几件事、最紧的是哪一件。还剩零件事时换成强调色的 `ALL CLEAR` |
+| 总账 | 设置页顶部：当前欠账、近 7 天增减（减债用强调色）、30 天欠账曲线（一天一点）、累计放弃件数与定格天数、挂账件数、连续无欠账天数与最高纪录 |
+| DDL 必填 | 没有期限的事不构成债，创建任务时必须选日期 |
+| 本地持久化 | 一个纯文本 `store.json`，放在系统配置目录，手工可改。无账号、无网络请求 |
+| 国际化 | 简体中文 / English，运行时切换 |
+| 系统托盘 | 窗口常驻托盘：左键切换显示，菜单提供显示/隐藏与退出。`−` 收进托盘，`✕` 直接退出（退出前先把数据落盘），Alt+F4 收进托盘。Linux 下 AppIndicator 不派发点击事件，只能走菜单 |
 
-## Deliberately not included
+## 刻意不做
 
-Priority, categories, tags, subtasks, search, sorting, statistics, achievements, theme switching, accounts, cloud sync, screen lockout, pomodoro, white noise.
+优先级、分类、标签、子任务、搜索、排序、统计、成就、主题切换、账号、云同步、锁屏、番茄钟、白噪音。
 
-## Getting started
+## 快速开发
 
 ```bash
 npm install
-npm run tauri dev
-npm run dev
+npm run tauri dev      
+npm run dev            
 ```
 
-Build:
+构建：
 
 ```bash
 npm run tauri build
 ```
 
-Releases are built on CI: pushing a `v*.*.*` tag runs `.github/workflows/release.yml`, which builds Windows (msi + nsis), macOS (universal dmg) and Linux (deb + AppImage) and attaches them to a draft release. `workflow_dispatch` builds the same set without touching releases.
+发布由 CI 完成：推送 `v*.*.*` 标签会触发 `.github/workflows/release.yml`，构建 Windows（msi + nsis）、macOS（通用 dmg）、Linux（deb + AppImage）并挂到草稿 Release。手动 `workflow_dispatch` 只构建不发布。
 
-## License
+## 开源许可
 
-MIT
+MIT 协议
 
-Fonts are bundled, not loaded from a CDN: [Inter](https://github.com/rsms/inter) for body text and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) for numerals and the titlebar. Both are SIL OFL 1.1 — see `public/fonts/LICENSE.txt`. CJK text falls back to the system UI font (Microsoft YaHei UI on Windows, PingFang SC on macOS), since shipping a full CJK typeface would dwarf the rest of the bundle.
+字体随包自托管，不走 CDN：正文用 [Inter](https://github.com/rsms/inter)，数字与标题栏用 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)，均为 SIL OFL 1.1，许可证见 `public/fonts/LICENSE.txt`。中文回退到系统 UI 字体（Windows 微软雅黑 UI / macOS 苹方），因为打包一套完整中文字体会比应用本体还大。
 
-## Links
-
-Linux.do community: https://linux.do
+## 友链
+linux do社区：https://linux.do

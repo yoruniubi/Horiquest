@@ -1,0 +1,131 @@
+<div align="center">
+  <img src="public/logo.png" width="96" alt="Horiquest" />
+
+# Horiquest
+
+**A task HUD that sits in the corner of your screen and refuses to look away.**
+
+[English](README.md) · [简体中文](README.zh-CN.md)
+
+![Tauri](https://img.shields.io/badge/Tauri-2-8fbacb?labelColor=15181c&logo=tauri&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3-8fbacb?labelColor=15181c&logo=vuedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-8fbacb?labelColor=15181c&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-8fbacb?labelColor=15181c&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-8fbacb?labelColor=15181c&logo=tailwindcss&logoColor=white)
+
+[![release](https://img.shields.io/github/v/release/yoruniubi/Horiquest?label=release&labelColor=15181c&color=8fbacb)](https://github.com/yoruniubi/Horiquest/releases)
+[![downloads](https://img.shields.io/github/downloads/yoruniubi/Horiquest/total?label=downloads&labelColor=15181c&color=8fbacb)](https://github.com/yoruniubi/Horiquest/releases)
+[![license](https://img.shields.io/github/license/yoruniubi/Horiquest?label=license&labelColor=15181c&color=8fbacb)](LICENSE)
+
+</div>
+
+---
+
+## What it is
+
+Most to-do apps are either cumbersome to operate or too weak at reminding; once the number of tasks grows, the list quickly spirals out of control. Introducing a full project-management suite for a handful of items is a disproportionate cost.
+
+Hence Horiquest: a task HUD fixed to a corner of your desktop. It stays within your field of view — not the sort of task manager that can be closed and thereafter disregarded.
+
+It never cheers you on. There are no points, levels or badges, and it does not let you quietly delete an unfinished task either. Anything that has been idle for more than seven days is brought back with a single question — does this still stand? — and the only answers are keep going, shelve it (with a revisit date) or give it up (the debt is frozen where it stands and stays in the ledger for good). Pressure comes from plain text and from an account you cannot avoid. You get two things back: the moment a task is destroyed, and the count of clean days that grows by one for every day you owe nothing — there is no check-in button; the only way to raise it is to not be in debt.
+
+## Screenshots
+
+| Task list | Overdue warning | Ledger |
+| --- | --- | --- |
+| <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, abandoned and shelved totals"> |
+
+| Settled | Nothing owed |
+| --- | --- |
+| <img src="docs/screenshots/settled.png" width="270" alt="Settled: clearing the last open overdue task turns the banner into an accent SETTLED"> | <img src="docs/screenshots/clean.png" width="270" alt="Nothing owed: the ledger shows days clean and the best run"> |
+
+## Design tenets
+
+- **Zero numbers** — no XP, coins, levels, progress bars or achievements. Two figures exist: the debt, and the count of days you have owed nothing. Neither has a check-in button; the only way to improve either is to pay the debt down.
+- **Zero lockout** — it never blocks you from browsing, listening to music or opening other apps.
+- **No delete** — there is no delete key, only three exits that must be signed for: keep, shelve, give up.
+- **Giving up does not settle the debt** — it only freezes it at today's figure. The number never gets prettier.
+
+A task has only two states: open and done. There is no `active`, and single-tasking is not enforced; seven days of idleness triggers the question.
+
+## Why it works
+
+Horiquest is not a reminder. It is a device for getting unfinished work out of your head. Zeigarnik (1927) found that interrupted tasks stay more active in memory than completed ones. Masicampo and Baumeister (2011) found the release valve: writing a specific plan for an unfinished goal removes the intrusive thoughts and the measurable cognitive cost, **even though the goal is still unfinished.** What the brain asks for is not completion. It is a schedule.
+
+That one result explains most of what this app does, and most of what it refuses to do.
+
+| Decision | Mechanism | Evidence |
+| --- | --- | --- |
+| Sits in a corner, never takes focus | Peripheral displays carry information without demanding an attention shift; the goal is awareness, not notification | Matthews et al. 2004; Pousman & Stasko 2006 |
+| Blocks nothing, ever | The overwhelming majority of digital self-control tools block or remove the distraction; that only engages the impulsive system and trains no reflective self-regulation | Lyngs et al. 2019 |
+| No points, levels or badges | Points and leaderboards raise output but not intrinsic motivation; expected tangible rewards undercut motivation for tasks that are already interesting. The clean-day count is not a reward — it only records how long the debt has been zero, and there is no way to check in | Mekler et al. 2017; Deci et al. 1999 |
+| Every task must carry a deadline | A goal is a reference point; below it you are in the domain of loss, and losses weigh more than equal gains | Heath et al. 1999; Kahneman & Tversky 1979 |
+| Seven days idle forces a settlement | A task that never moves occupies attention and produces no action | Zeigarnik 1927; Ariely & Wertenbroch 2002 |
+| Shelving requires a revisit date | The offloading effect comes from writing a specific plan, not from hiding the task | Masicampo & Baumeister 2011 |
+| Giving up freezes the debt into the ledger | An exit has to leave a mark, or giving up is deletion wearing a ceremony | Kahneman & Tversky 1979; Ariely & Wertenbroch 2002 |
+| The bar reports how many tasks are left | Attention goes to the smaller of two sides, accumulated versus remaining, so the frame should follow the smaller side | Koo & Fishbach 2012 |
+| At zero the bar shows `ALL CLEAR` alone | Same slot, framed as what is left to go, so zero reads as progress rather than as blank | Koo & Fishbach 2012 |
+
+<details>
+<summary>References</summary>
+
+1. ZEIGARNIK B. Über das Behalten von erledigten und unerledigten Handlungen[J]. Psychologische Forschung, 1927, 9(1): 1-85.
+2. MASICAMPO E J, BAUMEISTER R F. Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals[J]. Journal of Personality and Social Psychology, 2011, 101(4): 667-683.
+3. MATTHEWS T, DEY A K, MANKOFF J, et al. A toolkit for managing user attention in peripheral displays[C]//UIST '04. New York: ACM, 2004: 247-256.
+4. POUSMAN Z, STASKO J. A taxonomy of ambient information systems: four patterns of design[C]//AVI '06. New York: ACM, 2006: 67-74.
+5. LYNGS U, LUKOFF K, SLOVAK P, et al. Self-control in cyberspace: applying dual systems theory to a review of digital self-control tools[C]//CHI '19. New York: ACM, 2019.
+6. MEKLER E D, BRÜHLMANN F, TUCH A N, et al. Towards understanding the effects of individual gamification elements on intrinsic motivation and performance[J]. Computers in Human Behavior, 2017, 71: 525-534.
+7. DECI L, KOESTNER R, RYAN R M. A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation[J]. Psychological Bulletin, 1999, 125(6): 627-668.
+8. HEATH C, LARRICK R P, WU G. Goals as reference points[J]. Cognitive Psychology, 1999, 38(1): 79-109.
+9. KAHNEMAN D, TVERSKY A. Prospect theory: an analysis of decision under risk[J]. Econometrica, 1979, 47(2): 263-291.
+10. KOO M, FISHBACH A. The small-area hypothesis: effects of progress monitoring on goal adherence[J]. Journal of Consumer Research, 2012, 39(3): 493-509.
+11. ARIELY D, WERTENBROCH K. Procrastination, deadlines, and performance: self-control by precommitment[J]. Psychological Science, 2002, 13(3): 219-224.
+
+</details>
+
+## Features
+
+| | |
+|---|---|
+| Always-on-top window | Frameless, transparent, 320×420, collapsible to a 40px title bar that stays see-through until hovered |
+| Task list | One row per task, 56px tall, hairline separators; anything idle for seven days puts its idle count under the title, and clicking that count opens the settle panel |
+| Deadline tones | `N days left` (muted) → `≤3 days` (amber) → `due today` (amber) → `N days overdue` (dark red) |
+| Completion | 120ms highlight → square particles → `CLEAR` and `N days paid off` → row removed, list slides up. Clearing the last of the debt upgrades it to an accent `SETTLED · nothing owed`, with double the particles |
+| Three exits | Any task idle for seven days is questioned one at a time — does this still stand? Keep going resets the idle clock; shelving takes a revisit date and moves the task out of the way with interest paused, returning it to the list on that date; giving up freezes the debt and counts it forever. Tasks that are not yet overdue get only the first two exits |
+| Deadline reminder | On launch and daily at a configurable time. Opens with the numbers that hurt: total days owed, tasks late, longest overdue, worst ratio, plus per-task `overdue / planned / ×over / idle`. Never auto-dismisses |
+| Tasks left in the title bar | One line, always there: `6 left · the tightest one`. It reports only how many tasks remain and which one is tightest; at zero it becomes an accent `ALL CLEAR` |
+| Ledger | On the settings page: current debt, seven-day change (paying down shows in the accent colour), a thirty-day debt curve (one point per day), how many tasks were given up and for how many days, how many are shelved, days clean and the best run |
+| Deadline required | Work without a deadline is not a debt; creating a task requires a date |
+| Persistence | One plain JSON file per machine — `store.json` in the OS config dir, hand-editable. No accounts, no network |
+| i18n | 简体中文 / English, switchable at runtime |
+| System tray | The window lives in the tray: left-click toggles it, the menu offers show/hide and quit. `−` hides to the tray, `✕` quits (flushing the store first), Alt+F4 hides. On Linux, AppIndicator delivers no click events, so the menu is the only way in |
+
+## Deliberately not included
+
+Priority, categories, tags, subtasks, search, sorting, statistics, achievements, theme switching, accounts, cloud sync, screen lockout, pomodoro, white noise.
+
+## Getting started
+
+```bash
+npm install
+npm run tauri dev
+npm run dev
+```
+
+Build:
+
+```bash
+npm run tauri build
+```
+
+Releases are built on CI: pushing a `v*.*.*` tag runs `.github/workflows/release.yml`, which builds Windows (msi + nsis), macOS (universal dmg) and Linux (deb + AppImage) and attaches them to a draft release. `workflow_dispatch` builds the same set without touching releases.
+
+## License
+
+MIT
+
+Fonts are bundled, not loaded from a CDN: [Inter](https://github.com/rsms/inter) for body text and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) for numerals and the titlebar. Both are SIL OFL 1.1 — see `public/fonts/LICENSE.txt`. CJK text falls back to the system UI font (Microsoft YaHei UI on Windows, PingFang SC on macOS), since shipping a full CJK typeface would dwarf the rest of the bundle.
+
+## Links
+
+Linux.do community: https://linux.do
