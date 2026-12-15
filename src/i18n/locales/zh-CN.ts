@@ -1,7 +1,7 @@
 export default {
   app: {
     name: "HORIQUEST",
-    owed: "欠 {n} 天",
+    left: "剩 {n} 件",
     owedNone: "无欠账",
     clean: "· 连续 {n} 天",
     collapse: "折叠",
@@ -24,8 +24,6 @@ export default {
     dueRequired: "没有 DDL 就没有欠账，请选一个日期。",
     submit: "添加",
     cancel: "取消",
-    start: "开始",
-    active: "进行中",
     complete: "完成",
     settle: "结算 {n}",
   },
@@ -50,7 +48,7 @@ export default {
     dueToday: "【{title}】今天截止。",
     question: "你要继续这样吗？",
     acknowledge: "知道了",
-    goStart: "去开始",
+    goStart: "去处理",
     debtDays: "欠下(天)",
     debtCount: "逾期(项)",
     debtWorst: "最长(天)",
@@ -88,7 +86,6 @@ export default {
     shelved: "挂账中 {n} 件",
     clean: "连续无欠账 {n} 天",
     best: "最高 {n} 天",
-    next: "距 {m} 天还差 {n} 天",
   },
 
   setting: {

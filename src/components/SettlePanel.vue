@@ -89,7 +89,7 @@ function abandon() {
   >
     <div class="flex flex-col gap-1">
       <span class="truncate text-sm font-medium text-hq-text">{{ task.title }}</span>
-      <p class="font-mono text-[10px] leading-snug tabular-nums text-hq-text-dim">{{ meta }}</p>
+      <p class="text-[10px] leading-snug tabular-nums text-hq-text-dim">{{ meta }}</p>
     </div>
 
     <p class="text-sm text-hq-text">{{ t("settle.question") }}</p>
@@ -98,18 +98,18 @@ function abandon() {
       <div class="flex flex-col gap-2">
         <Button
           variant="ghost"
-          class="h-9 rounded-sm border border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98]"
+          class="h-9 rounded-btn border border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98]"
           @click="keep"
         >{{ t("settle.keep") }}</Button>
         <Button
           variant="ghost"
-          class="h-9 rounded-sm border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
+          class="h-9 rounded-btn border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
           @click="step = 'shelve'"
         >{{ t("settle.shelve") }}</Button>
         <Button
           v-if="frozen > 0"
           variant="ghost"
-          class="h-9 rounded-sm border border-hq-danger/40 text-[13px] font-normal text-hq-danger hover:bg-hq-danger/10 hover:text-hq-danger active:scale-[0.98]"
+          class="h-9 rounded-btn border border-hq-danger/40 text-[13px] font-normal text-hq-danger hover:bg-hq-danger/10 hover:text-hq-danger active:scale-[0.98]"
           @click="step = 'abandon'"
         >{{ t("settle.abandon") }}</Button>
         <p v-else class="text-[10px] leading-snug text-hq-text-dim">{{ t("settle.noAbandon") }}</p>
@@ -124,19 +124,19 @@ function abandon() {
             v-model="revisit"
             type="date"
             :min="dateValue(Date.now())"
-            class="h-8 w-full rounded-sm border border-hq-border bg-hq-surface px-2 font-mono text-[12px] tabular-nums text-hq-text color-scheme:dark focus:border-hq-accent focus:outline-none"
+            class="h-8 w-full rounded-btn border border-hq-border bg-hq-surface px-2 font-mono text-[12px] tabular-nums text-hq-text color-scheme:dark focus:border-hq-accent focus:outline-none"
           />
         </div>
         <p class="text-[11px] leading-snug text-hq-text-dim">{{ t("settle.shelveHint") }}</p>
         <div class="flex gap-2">
           <Button
             variant="ghost"
-            class="h-9 flex-1 rounded-sm border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:text-hq-text active:scale-[0.98]"
+            class="h-9 flex-1 rounded-btn border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:text-hq-text active:scale-[0.98]"
             @click="step = 'ask'"
           >{{ t("settle.cancel") }}</Button>
           <Button
             variant="ghost"
-            class="h-9 flex-1 rounded-sm border border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98] disabled:opacity-40 disabled:hover:bg-hq-accent/10"
+            class="h-9 flex-1 rounded-btn border border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98] disabled:opacity-40 disabled:hover:bg-hq-accent/10"
             :disabled="!canShelve"
             @click="shelve"
           >{{ t("settle.confirmShelve") }}</Button>
@@ -152,19 +152,19 @@ function abandon() {
         <div class="flex gap-2">
           <Button
             variant="ghost"
-            class="h-9 flex-1 rounded-sm border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:text-hq-text active:scale-[0.98]"
+            class="h-9 flex-1 rounded-btn border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:text-hq-text active:scale-[0.98]"
             @click="step = 'ask'"
           >{{ t("settle.cancel") }}</Button>
           <Button
             variant="ghost"
-            class="h-9 flex-1 rounded-sm border border-hq-danger/60 bg-hq-danger/10 text-[13px] font-normal text-hq-danger hover:bg-hq-danger/20 hover:text-hq-danger active:scale-[0.98]"
+            class="h-9 flex-1 rounded-btn border border-hq-danger/60 bg-hq-danger/10 text-[13px] font-normal text-hq-danger hover:bg-hq-danger/20 hover:text-hq-danger active:scale-[0.98]"
             @click="abandon"
           >{{ t("settle.confirmAbandon") }}</Button>
         </div>
       </div>
     </template>
 
-    <p v-if="more > 0" class="font-mono text-[10px] tabular-nums text-hq-text-dim">
+    <p v-if="more > 0" class="text-[10px] tabular-nums text-hq-text-dim">
       {{ t("settle.more", { n: more }) }}
     </p>
   </div>

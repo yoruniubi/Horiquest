@@ -68,11 +68,11 @@ function goStart() {
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
           <div class="flex items-baseline justify-between gap-2">
             <span class="truncate text-[13px] text-hq-text">{{ item.task.title }}</span>
-            <span class="shrink-0 font-mono text-[11px] tabular-nums text-hq-danger">
+            <span class="shrink-0 text-[11px] tabular-nums text-hq-danger">
               {{ t("dialog.overdueDays", { n: item.overdueDays }) }}
             </span>
           </div>
-          <p class="font-mono text-[10px] leading-snug tabular-nums text-hq-text-dim">
+          <p class="text-[10px] leading-snug tabular-nums text-hq-text-dim">
             {{ t("dialog.plannedDays", { n: item.plannedDays }) }} · {{ t("dialog.factor", { n: item.factor }) }}<template v-if="item.idleDays > 0"> · {{ t("dialog.idleDays", { n: item.idleDays }) }}</template>
           </p>
         </div>
@@ -93,12 +93,12 @@ function goStart() {
     <div class="flex gap-2">
       <Button
         variant="ghost"
-        class="h-9 flex-1 rounded-sm border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
+        class="h-9 flex-1 rounded-btn border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
         @click="closePressure"
       >{{ t("dialog.acknowledge") }}</Button>
       <Button
         variant="outline"
-        class="h-9 flex-1 rounded-sm border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98]"
+        class="h-9 flex-1 rounded-btn border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98]"
         @click="goStart"
       >{{ t("dialog.goStart") }}</Button>
     </div>

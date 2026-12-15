@@ -7,6 +7,16 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+![Tauri](https://img.shields.io/badge/Tauri-2-8fbacb?labelColor=15181c&logo=tauri&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3-8fbacb?labelColor=15181c&logo=vuedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-8fbacb?labelColor=15181c&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-8fbacb?labelColor=15181c&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-8fbacb?labelColor=15181c&logo=tailwindcss&logoColor=white)
+
+[![release](https://img.shields.io/github/v/release/yoruniubi/Horiquest?label=release&labelColor=15181c&color=8fbacb)](https://github.com/yoruniubi/Horiquest/releases)
+[![downloads](https://img.shields.io/github/downloads/yoruniubi/Horiquest/total?label=downloads&labelColor=15181c&color=8fbacb)](https://github.com/yoruniubi/Horiquest/releases)
+[![license](https://img.shields.io/github/license/yoruniubi/Horiquest?label=license&labelColor=15181c&color=8fbacb)](LICENSE)
+
 </div>
 
 ---
@@ -23,11 +33,11 @@ Horiquest 由此而生：一个固定在桌面角落的任务 HUD。它始终停
 
 | 任务列表 | 逾期提醒 | 总账 |
 | --- | --- | --- |
-| <img src="docs/screenshots/list.png" width="270" alt="任务列表：DDL 四档、进行中竖条、停滞天数、底部结算按钮"> | <img src="docs/screenshots/pressure.png" width="270" alt="逾期提醒：欠下天数、逾期项数、最长逾期、最高拖延倍数"> | <img src="docs/screenshots/ledger.png" width="270" alt="总账：当前欠账、近 7 天增减、欠账曲线、累计放弃与挂账"> |
+| <img src="docs/screenshots/list.png" width="270" alt="任务列表：DDL 四档、停滞天数、底部结算按钮"> | <img src="docs/screenshots/pressure.png" width="270" alt="逾期提醒：欠下天数、逾期项数、最长逾期、最高拖延倍数"> | <img src="docs/screenshots/ledger.png" width="270" alt="总账：当前欠账、近 7 天增减、欠账曲线、累计放弃与挂账"> |
 
 | 结清 | 无欠账 |
 | --- | --- |
-| <img src="docs/screenshots/settled.png" width="270" alt="结清：清掉最后一笔未结清逾期，横幅换成强调色的结清"> | <img src="docs/screenshots/clean.png" width="270" alt="无欠账：总账显示连续无欠账天数、最高纪录与下一个里程碑"> |
+| <img src="docs/screenshots/settled.png" width="270" alt="结清：清掉最后一笔未结清逾期，横幅换成强调色的结清"> | <img src="docs/screenshots/clean.png" width="270" alt="无欠账：总账显示连续无欠账天数与最高纪录"> |
 
 
 ## 设计信条
@@ -37,7 +47,7 @@ Horiquest 由此而生：一个固定在桌面角落的任务 HUD。它始终停
 - **无删除** —— 任务没有删除键，只有三个签字出口：继续、挂账、放弃。
 - **放弃不减债** —— 放弃只是把欠账定格在当下那天，数字不会因此变好看。
 
-允许多个任务同时处于 `active`，不强制单任务专注。停滞满 7 天即进入质询。
+任务只有两种状态：未完成与已完成。没有「进行中」，也不强制单任务专注；停滞满 7 天即进入质询。
 
 ## 为什么这样设计
 
@@ -54,8 +64,8 @@ HoriQuest 不是一个提醒器，而是一个把未完成的事从脑子里挪�
 | 停滞七天必须结算 | 长期不动的任务只占着注意力，不产生任何行动 | Zeigarnik 1927；Ariely & Wertenbroch 2002 |
 | 挂账必须写明回看日期 | 卸载效应来自「写下具体计划」，不来自「把任务藏起来」 | Masicampo & Baumeister 2011 |
 | 放弃之后欠账定格，永久计入总账 | 退出必须留下代价，否则放弃就是伪装成仪式的删除 | Kahneman & Tversky 1979；Ariely & Wertenbroch 2002 |
-| 折叠态报最紧那一条 | 注意会指向「已积累」与「剩余」中较小的那一侧，框架就该跟着小的那侧走 | Koo & Fishbach 2012 |
-| 无欠账时标题栏改报连续清账天数 | 同一位置报「还剩多少」，把归零读成进展而不是空白 | Koo & Fishbach 2012 |
+| 标题栏报剩余件数 | 注意会指向「已积累」与「剩余」中较小的那一侧，框架就该跟着小的那侧走 | Koo & Fishbach 2012 |
+| 归零时标题栏只留 `ALL CLEAR` | 同一位置报「还剩多少」，把归零读成进展而不是空白 | Koo & Fishbach 2012 |
 
 <details>
 <summary>参考文献</summary>
@@ -79,12 +89,12 @@ HoriQuest 不是一个提醒器，而是一个把未完成的事从脑子里挪�
 | | |
 |---|---|
 | 置顶窗口 | 无边框、透明、320×420，可折叠为 40px 标题条；折叠态保持半透明，不遮挡桌面 |
-| 任务列表 | 一行一任务，行高 56px，发丝级分隔线，进行中的任务带 3px 强调色竖条 |
+| 任务列表 | 一行一任务，行高 56px，发丝级分隔线；停滞满 7 天的任务把停滞天数摆在标题下面，点它直接进结算 |
 | DDL 四档 | `剩 N 天`（灰）→ `≤3 天`（琥珀）→ `今天截止`（琥珀）→ `已逾期 N 天`（暗红） |
 | 完成结算 | 120ms 高亮 → 小方块粒子 → `CLEAR` 与 `欠账 −N 天` → 行移除、列表上移。清掉最后一笔欠账时升级为强调色的 `结清 · 欠账清零`，粒子加倍 |
 | 结算三出口 | 停滞满 7 天的任务逐条质询「这条还成立吗」。继续（停滞计时归零）/ 挂账（写明回看日，债务暂停但仍在册，到期自动回到列表）/ 放弃（欠账定格，永久计入总账，不可撤销）。尚未逾期的任务只给前两个出口 |
 | DDL 提醒 | 启动时 + 每日可配置时刻检查。面板直接摆数据：欠下总天数、逾期项数、最长逾期、最高拖延倍数，逐条列出 `逾期 / 计划 / 拖了几倍 / 停滞几天`。不自动消失 |
-| 标题栏欠账 | 常驻一行 `欠 N 天 · <最紧那条>`。欠账按天加总，含已放弃任务的定格部分，不打开任何面板也在视线里 |
+| 标题栏剩余 | 常驻一行 `剩 N 件 · <最紧那条>`，只报还剩几件事、最紧的是哪一件。还剩零件事时换成强调色的 `ALL CLEAR` |
 | 总账 | 设置页顶部：当前欠账、近 7 天增减（减债用强调色）、30 天欠账曲线（一天一点）、累计放弃件数与定格天数、挂账件数、连续无欠账天数与最高纪录 |
 | DDL 必填 | 没有期限的事不构成债，创建任务时必须选日期 |
 | 本地持久化 | 一个纯文本 `store.json`，放在系统配置目录，手工可改。无账号、无网络请求 |
@@ -94,12 +104,6 @@ HoriQuest 不是一个提醒器，而是一个把未完成的事从脑子里挪�
 ## 刻意不做
 
 优先级、分类、标签、子任务、搜索、排序、统计、成就、主题切换、账号、云同步、锁屏、番茄钟、白噪音。
-
-## 技术栈
-
-Tauri 2 · Vue 3 · TypeScript · Vite · Tailwind CSS v4 · shadcn-vue (reka-ui) · vue-router · vue-i18n
-
-字体随包自托管，不走 CDN：正文用 [Inter](https://github.com/rsms/inter)，数字与标题栏用 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)，均为 SIL OFL 1.1，许可证见 `public/fonts/LICENSE.txt`。中文回退到系统 UI 字体（Windows 微软雅黑 UI / macOS 苹方），因为打包一套完整中文字体会比应用本体还大。
 
 ## 快速开发
 
@@ -120,6 +124,8 @@ npm run tauri build
 ## 开源许可
 
 MIT 协议
+
+字体随包自托管，不走 CDN：正文用 [Inter](https://github.com/rsms/inter)，数字与标题栏用 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)，均为 SIL OFL 1.1，许可证见 `public/fonts/LICENSE.txt`。中文回退到系统 UI 字体（Windows 微软雅黑 UI / macOS 苹方），因为打包一套完整中文字体会比应用本体还大。
 
 ## 友链
 linux do社区：https://linux.do

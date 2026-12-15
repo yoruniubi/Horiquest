@@ -7,7 +7,6 @@ import { openTasks, tasks } from "./tasks";
 const STORAGE_KEY = "horiquest:ledger:v1";
 const STREAK_KEY = "horiquest:streak:v1";
 export const LEDGER_DAYS = 30;
-export const MILESTONES = [7, 30, 100, 365];
 
 export interface LedgerPoint {
   day: string;
@@ -67,11 +66,6 @@ export function cleanDays(now = Date.now()) {
 
 export function bestDays(now = Date.now()) {
   return Math.max(streak.value.best, cleanDays(now));
-}
-
-export function nextMilestone(now = Date.now()) {
-  const days = cleanDays(now);
-  return MILESTONES.find((m) => m > days) ?? null;
 }
 
 function updateStreak(now: number) {

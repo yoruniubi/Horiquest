@@ -7,6 +7,16 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+![Tauri](https://img.shields.io/badge/Tauri-2-8fbacb?labelColor=15181c&logo=tauri&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3-8fbacb?labelColor=15181c&logo=vuedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-8fbacb?labelColor=15181c&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-8fbacb?labelColor=15181c&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-8fbacb?labelColor=15181c&logo=tailwindcss&logoColor=white)
+
+[![release](https://img.shields.io/github/v/release/yoruniubi/Horiquest?label=release&labelColor=15181c&color=8fbacb)](https://github.com/yoruniubi/Horiquest/releases)
+[![downloads](https://img.shields.io/github/downloads/yoruniubi/Horiquest/total?label=downloads&labelColor=15181c&color=8fbacb)](https://github.com/yoruniubi/Horiquest/releases)
+[![license](https://img.shields.io/github/license/yoruniubi/Horiquest?label=license&labelColor=15181c&color=8fbacb)](LICENSE)
+
 </div>
 
 ---
@@ -23,11 +33,11 @@ It never cheers you on. There are no points, levels or badges, and it does not l
 
 | Task list | Overdue warning | Ledger |
 | --- | --- | --- |
-| <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, active marker, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, abandoned and shelved totals"> |
+| <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, abandoned and shelved totals"> |
 
 | Settled | Nothing owed |
 | --- | --- |
-| <img src="docs/screenshots/settled.png" width="270" alt="Settled: clearing the last open overdue task turns the banner into an accent SETTLED"> | <img src="docs/screenshots/clean.png" width="270" alt="Nothing owed: the ledger shows days clean, the best run and the next milestone"> |
+| <img src="docs/screenshots/settled.png" width="270" alt="Settled: clearing the last open overdue task turns the banner into an accent SETTLED"> | <img src="docs/screenshots/clean.png" width="270" alt="Nothing owed: the ledger shows days clean and the best run"> |
 
 ## Design tenets
 
@@ -36,7 +46,7 @@ It never cheers you on. There are no points, levels or badges, and it does not l
 - **No delete** — there is no delete key, only three exits that must be signed for: keep, shelve, give up.
 - **Giving up does not settle the debt** — it only freezes it at today's figure. The number never gets prettier.
 
-Multiple tasks may be `active` at the same time. Single-tasking is not enforced. Seven days of idleness triggers the question.
+A task has only two states: open and done. There is no `active`, and single-tasking is not enforced; seven days of idleness triggers the question.
 
 ## Why it works
 
@@ -53,8 +63,8 @@ That one result explains most of what this app does, and most of what it refuses
 | Seven days idle forces a settlement | A task that never moves occupies attention and produces no action | Zeigarnik 1927; Ariely & Wertenbroch 2002 |
 | Shelving requires a revisit date | The offloading effect comes from writing a specific plan, not from hiding the task | Masicampo & Baumeister 2011 |
 | Giving up freezes the debt into the ledger | An exit has to leave a mark, or giving up is deletion wearing a ceremony | Kahneman & Tversky 1979; Ariely & Wertenbroch 2002 |
-| Collapsed bar names the tightest task | Attention goes to the smaller of two sides, accumulated versus remaining, so the frame should follow the smaller side | Koo & Fishbach 2012 |
-| With nothing owed, the bar reports days clean instead | Same slot, framed as what is left to go, so zero reads as progress rather than as blank | Koo & Fishbach 2012 |
+| The bar reports how many tasks are left | Attention goes to the smaller of two sides, accumulated versus remaining, so the frame should follow the smaller side | Koo & Fishbach 2012 |
+| At zero the bar shows `ALL CLEAR` alone | Same slot, framed as what is left to go, so zero reads as progress rather than as blank | Koo & Fishbach 2012 |
 
 <details>
 <summary>References</summary>
@@ -78,12 +88,12 @@ That one result explains most of what this app does, and most of what it refuses
 | | |
 |---|---|
 | Always-on-top window | Frameless, transparent, 320×420, collapsible to a 40px title bar that stays see-through until hovered |
-| Task list | One row per task, 56px tall, hairline separators, 3px accent bar on the active task |
+| Task list | One row per task, 56px tall, hairline separators; anything idle for seven days puts its idle count under the title, and clicking that count opens the settle panel |
 | Deadline tones | `N days left` (muted) → `≤3 days` (amber) → `due today` (amber) → `N days overdue` (dark red) |
 | Completion | 120ms highlight → square particles → `CLEAR` and `N days paid off` → row removed, list slides up. Clearing the last of the debt upgrades it to an accent `SETTLED · nothing owed`, with double the particles |
 | Three exits | Any task idle for seven days is questioned one at a time — does this still stand? Keep going resets the idle clock; shelving takes a revisit date and moves the task out of the way with interest paused, returning it to the list on that date; giving up freezes the debt and counts it forever. Tasks that are not yet overdue get only the first two exits |
 | Deadline reminder | On launch and daily at a configurable time. Opens with the numbers that hurt: total days owed, tasks late, longest overdue, worst ratio, plus per-task `overdue / planned / ×over / idle`. Never auto-dismisses |
-| Debt in the title bar | One line, always there: `20d owed · the task closest to the deadline`. The total includes debt frozen by tasks you gave up on, so it never drops by abandoning |
+| Tasks left in the title bar | One line, always there: `6 left · the tightest one`. It reports only how many tasks remain and which one is tightest; at zero it becomes an accent `ALL CLEAR` |
 | Ledger | On the settings page: current debt, seven-day change (paying down shows in the accent colour), a thirty-day debt curve (one point per day), how many tasks were given up and for how many days, how many are shelved, days clean and the best run |
 | Deadline required | Work without a deadline is not a debt; creating a task requires a date |
 | Persistence | One plain JSON file per machine — `store.json` in the OS config dir, hand-editable. No accounts, no network |
@@ -93,12 +103,6 @@ That one result explains most of what this app does, and most of what it refuses
 ## Deliberately not included
 
 Priority, categories, tags, subtasks, search, sorting, statistics, achievements, theme switching, accounts, cloud sync, screen lockout, pomodoro, white noise.
-
-## Tech stack
-
-Tauri 2 · Vue 3 · TypeScript · Vite · Tailwind CSS v4 · shadcn-vue (reka-ui) · vue-router · vue-i18n
-
-Fonts are bundled, not loaded from a CDN: [Inter](https://github.com/rsms/inter) for body text and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) for numerals and the titlebar. Both are SIL OFL 1.1 — see `public/fonts/LICENSE.txt`. CJK text falls back to the system UI font (Microsoft YaHei UI on Windows, PingFang SC on macOS), since shipping a full CJK typeface would dwarf the rest of the bundle.
 
 ## Getting started
 
@@ -119,6 +123,8 @@ Releases are built on CI: pushing a `v*.*.*` tag runs `.github/workflows/release
 ## License
 
 MIT
+
+Fonts are bundled, not loaded from a CDN: [Inter](https://github.com/rsms/inter) for body text and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) for numerals and the titlebar. Both are SIL OFL 1.1 — see `public/fonts/LICENSE.txt`. CJK text falls back to the system UI font (Microsoft YaHei UI on Windows, PingFang SC on macOS), since shipping a full CJK typeface would dwarf the rest of the bundle.
 
 ## Links
 

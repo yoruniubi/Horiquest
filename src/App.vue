@@ -6,11 +6,11 @@ import { ChevronDown, ChevronLeft, Minus, Settings, X } from "@lucide/vue";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { summarizeDebt } from "@/lib/debt";
-import { cleanDays, owedNow, recordToday } from "@/lib/ledger";
+import { cleanDays, recordToday } from "@/lib/ledger";
 import { prefs, setCollapsed } from "@/lib/prefs";
 import { closePressure, runDailyCheck, showPressure } from "@/lib/pressure";
 import { closeSettle } from "@/lib/settle";
-import { openTasks, releaseShelved } from "@/lib/tasks";
+import { openTasks, pendingCount, releaseShelved } from "@/lib/tasks";
 import { applyCollapsed, hideWindow, quitApp } from "@/lib/window";
 
 const { t } = useI18n();
@@ -21,9 +21,9 @@ const collapsed = computed(() => prefs.value.collapsed);
 const isSetting = computed(() => route.name === "Setting");
 
 const tick = ref(0);
-const owed = computed(() => {
+const pending = computed(() => {
   void tick.value;
-  return owedNow();
+  return pendingCount.value;
 });
 const clean = computed(() => {
   void tick.value;
@@ -81,7 +81,7 @@ onMounted(() => {
       "
     >
       <header
-        data-tauri-drag-region
+        data-tauri-drag-region="deep"
         class="flex h-10 shrink-0 items-center gap-1 border-b pr-1.5 pl-3 transition-[border-color] duration-160 select-none"
         :class="collapsed ? 'border-transparent' : 'border-hq-border'"
       >
@@ -97,7 +97,6 @@ onMounted(() => {
         </Button>
 
         <span
-          data-tauri-drag-region
           class="shrink-0 font-mono text-[11px] font-semibold tracking-[0.16em] text-hq-text"
           :class="collapsed && 'text-shadow'"
         >
@@ -111,11 +110,12 @@ onMounted(() => {
           class="ml-1 flex min-w-0 flex-1 items-baseline gap-1.5 pr-1 text-[11px] tabular-nums"
           :class="collapsed && 'text-shadow'"
         >
-          <span class="shrink-0 font-mono" :class="owed > 0 ? 'text-hq-danger' : 'text-hq-accent'">
-            {{ owed > 0 ? t("app.owed", { n: owed }) : t("app.owedNone") }}
-          </span>
-          <span v-if="owed > 0 && worstTitle" class="truncate text-hq-text-muted">· {{ worstTitle }}</span>
-          <span v-else-if="clean > 1" class="truncate text-hq-text-muted">
+          <span
+            class="shrink-0 tabular-nums"
+            :class="pending === 0 ? 'text-hq-accent' : 'text-hq-text'"
+          >{{ pending > 0 ? t("app.left", { n: pending }) : t("hud.emptyTitle") }}</span>
+          <span v-if="pending > 0 && worstTitle" class="truncate text-hq-text-muted">· {{ worstTitle }}</span>
+          <span v-else-if="pending === 0 && clean > 1" class="truncate text-hq-text-muted">
             {{ t("app.clean", { n: clean }) }}
           </span>
         </span>

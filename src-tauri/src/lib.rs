@@ -55,10 +55,10 @@ fn resolve_store_path(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 #[tauri::command]
-fn read_store(app: AppHandle) -> Result<String, String> {
+fn read_store(app: AppHandle) -> Result<Option<String>, String> {
     match std::fs::read_to_string(resolve_store_path(&app)?) {
-        Ok(text) => Ok(text),
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Ok(text) => Ok(Some(text)),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(err) => Err(err.to_string()),
     }
 }

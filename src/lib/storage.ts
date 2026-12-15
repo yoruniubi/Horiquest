@@ -8,6 +8,8 @@ const inTauri = isTauri();
 
 let memory: Record<string, string> = {};
 let timer: ReturnType<typeof setTimeout> | undefined;
+// 读不到旧数据时置 false：本次运行不落盘，避免拿空内存覆盖掉真正的 store.json
+let writable = true;
 
 function readLegacy(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -27,6 +29,7 @@ function schedule(delay = FLUSH_DELAY) {
 
 async function flush() {
   timer = undefined;
+  if (!writable) return;
   const entries = Object.entries(memory);
 
   if (!inTauri) {
@@ -41,6 +44,17 @@ async function flush() {
   }
 }
 
+async function readStore(): Promise<string | null | undefined> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return (await invoke<string | null>("read_store")) ?? null;
+    } catch {
+      if (attempt < 2) await new Promise((done) => setTimeout(done, 200 * (attempt + 1)));
+    }
+  }
+  return undefined;
+}
+
 /** 挂载前调用一次：把 JSON 文件读进内存。 */
 export async function hydrate() {
   if (!inTauri) {
@@ -48,18 +62,26 @@ export async function hydrate() {
     return;
   }
 
-  const raw = await invoke<string>("read_store").catch(() => "");
-  if (raw) {
+  const raw = await readStore();
+  if (raw === undefined) {
+    // 读一直失败：宁可这一轮不保存，也不能把空对象写回去
+    writable = false;
+    return;
+  }
+
+  if (raw !== null) {
     try {
       const parsed: unknown = JSON.parse(raw);
-      memory = parsed !== null && typeof parsed === "object" ? (parsed as Record<string, string>) : {};
+      if (parsed === null || typeof parsed !== "object") throw new Error("bad store shape");
+      memory = parsed as Record<string, string>;
     } catch {
-      memory = {};
+      // 文件在但读不懂（被手工改坏 / 空文件）：转只读，留给用户自己修
+      writable = false;
     }
     return;
   }
 
-  // 首次以文件方式启动：把旧版本留在 localStorage 里的数据搬过去，避免升级即丢
+  // 文件不存在：把旧版本留在 localStorage 里的数据搬过去，避免升级即丢
   const legacy = readLegacy();
   if (Object.keys(legacy).length > 0) {
     memory = legacy;

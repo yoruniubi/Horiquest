@@ -8,7 +8,7 @@ export const settleId = ref<string | null>(null);
 
 export function staleTasks(tasks: Task[], now = Date.now()): Task[] {
   return tasks
-    .filter((task) => task.status === "pending" || task.status === "active")
+    .filter((task) => task.status === "pending")
     .filter((task) => idleDays(task, now) >= STALE_DAYS)
     .sort((a, b) => idleDays(b, now) - idleDays(a, now));
 }

@@ -1,7 +1,7 @@
 export default {
   app: {
     name: "HORIQUEST",
-    owed: "{n}d owed",
+    left: "{n} left",
     owedNone: "no debt",
     clean: "· {n}d clean",
     collapse: "Collapse",
@@ -24,8 +24,6 @@ export default {
     dueRequired: "No deadline, no debt. Pick a date.",
     submit: "Add",
     cancel: "Cancel",
-    start: "Start",
-    active: "Active",
     complete: "Done",
     settle: "Settle {n}",
   },
@@ -50,7 +48,7 @@ export default {
     dueToday: "【{title}】is due today.",
     question: "Are you going to keep doing this?",
     acknowledge: "Got it",
-    goStart: "Start now",
+    goStart: "Handle it",
     debtDays: "days owed",
     debtCount: "tasks late",
     debtWorst: "longest",
@@ -88,7 +86,6 @@ export default {
     shelved: "{n} shelved",
     clean: "{n}d clean",
     best: "best {n}d",
-    next: "{n}d to {m}d",
   },
 
   setting: {

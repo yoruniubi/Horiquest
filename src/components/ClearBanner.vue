@@ -44,10 +44,10 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
         class="font-mono font-medium text-hq-accent"
         :class="settled ? 'text-2xl' : 'text-xl'"
       >{{ settled ? t("clear.settled") : t("clear.banner") }}</span>
-      <span v-if="settled" class="font-mono text-[11px] tracking-normal text-hq-accent/80">
+      <span v-if="settled" class="text-[11px] tabular-nums tracking-normal text-hq-accent/80">
         {{ frozen ? t("clear.settledFrozen", { n: frozen }) : t("clear.settledDesc") }}
       </span>
-      <span v-else-if="paid > 0" class="font-mono text-[11px] tabular-nums text-hq-danger">
+      <span v-else-if="paid > 0" class="text-[11px] tabular-nums text-hq-danger">
         {{ t("clear.paid", { n: paid }) }}
       </span>
     </span>

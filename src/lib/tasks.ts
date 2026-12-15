@@ -4,7 +4,7 @@ import { getItem, setItem } from "./storage";
 const STORAGE_KEY = "horiquest:tasks:v1";
 export const DAY_MS = 86_400_000;
 
-export type TaskStatus = "pending" | "active" | "shelved" | "abandoned";
+export type TaskStatus = "pending" | "shelved" | "abandoned";
 export type DueTone = "muted" | "warning" | "danger";
 
 export interface Task {
@@ -12,7 +12,6 @@ export interface Task {
   title: string;
   status: TaskStatus;
   createdAt: number;
-  startedAt: number | null;
   touchedAt: number | null;
   completedAt: number | null;
   dueAt: number | null;
@@ -26,7 +25,7 @@ function makeId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-const STATUSES: TaskStatus[] = ["pending", "active", "shelved", "abandoned"];
+const STATUSES: TaskStatus[] = ["pending", "shelved", "abandoned"];
 
 function isTask(value: unknown): value is Task {
   if (typeof value !== "object" || value === null) return false;
@@ -34,7 +33,7 @@ function isTask(value: unknown): value is Task {
   return (
     typeof t.id === "string" &&
     typeof t.title === "string" &&
-    STATUSES.includes(t.status as TaskStatus) &&
+    (STATUSES.includes(t.status as TaskStatus) || t.status === "active") &&
     typeof t.createdAt === "number" &&
     (t.dueAt === null || typeof t.dueAt === "number")
   );
@@ -42,8 +41,14 @@ function isTask(value: unknown): value is Task {
 
 function normalize(task: Task): Task {
   return {
-    ...task,
+    id: task.id,
+    title: task.title,
+    // 旧数据里的 active 已经不存在了，回落成 pending，免得任务消失
+    status: (task.status as string) === "active" ? "pending" : task.status,
+    createdAt: task.createdAt,
     touchedAt: typeof task.touchedAt === "number" ? task.touchedAt : null,
+    completedAt: typeof task.completedAt === "number" ? task.completedAt : null,
+    dueAt: task.dueAt,
     shelvedUntil: typeof task.shelvedUntil === "number" ? task.shelvedUntil : null,
     debtDays: typeof task.debtDays === "number" ? task.debtDays : null,
   };
@@ -95,7 +100,7 @@ export function dueTone(dueAt: number, now = Date.now()): DueTone {
 
 /** 最后一次被碰过的时间：建、开始、继续都算。停滞从这一刻起算。 */
 export function lastTouched(task: Task): number {
-  return Math.max(task.createdAt, task.startedAt ?? 0, task.touchedAt ?? 0);
+  return Math.max(task.createdAt, task.touchedAt ?? 0);
 }
 
 export function idleDays(task: Task, now = Date.now()): number {
@@ -103,7 +108,7 @@ export function idleDays(task: Task, now = Date.now()): number {
 }
 
 function isOpen(task: Task): boolean {
-  return task.status === "pending" || task.status === "active";
+  return task.status === "pending";
 }
 
 export const openTasks = computed<Task[]>(() => {
@@ -140,7 +145,6 @@ export function addTask(title: string, dueAt: number): Task | null {
     title: name,
     status: "pending",
     createdAt: Date.now(),
-    startedAt: null,
     touchedAt: null,
     completedAt: null,
     dueAt,
@@ -149,15 +153,6 @@ export function addTask(title: string, dueAt: number): Task | null {
   };
   tasks.value.push(task);
   return task;
-}
-
-export function startTask(id: string): boolean {
-  const task = tasks.value.find((t) => t.id === id);
-  if (!task || task.status !== "pending") return false;
-  task.status = "active";
-  task.startedAt = Date.now();
-  task.touchedAt = task.startedAt;
-  return true;
 }
 
 export function completeTask(id: string): boolean {

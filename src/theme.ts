@@ -25,6 +25,8 @@ export const theme = {
   fontBody: '"Inter", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif',
 
   radius: "3px",
+  // 按钮、输入框这类可点控件比容器更圆一档，2px 的方角按下去太硬
+  radiusButton: "6px",
   rowHeight: "56px",
   padding: "12px",
 } as const;
@@ -46,6 +48,7 @@ const cssVars = {
   "--hq-font-mono": theme.fontMono,
   "--hq-font-body": theme.fontBody,
   "--hq-radius": theme.radius,
+  "--hq-radius-button": theme.radiusButton,
   "--hq-row-height": theme.rowHeight,
   "--hq-padding": theme.padding,
 } as const;

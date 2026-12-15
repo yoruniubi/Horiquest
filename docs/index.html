@@ -436,7 +436,6 @@
       <img src="./logo.png" alt="" />
       HORIQUEST
     </a>
-    <span class="ver mono">v0.1.0</span>
     <nav>
       <a href="#shots">界面</a>
       <a href="#features">功能</a>
@@ -470,7 +469,7 @@
       </div>
       <div class="shot-col">
         <img class="shot" src="./screenshots/list.png" width="320" height="420"
-             alt="Horiquest 主界面：任务列表、DDL 四档、进行中标记" />
+             alt="Horiquest 主界面：任务列表、DDL 四档、停滞天数" />
       </div>
     </div>
   </div>
@@ -487,7 +486,7 @@
           <img class="shot" src="./screenshots/list.png" width="320" height="420" alt="任务列表" />
           <figcaption>
             <b>任务列表</b>
-            一行一任务，发丝级分隔线。进行中的任务带 3px 强调色竖条。
+            一行一任务，发丝级分隔线。停滞满七天的任务把停滞天数摆在标题下面，点它直接进结算。
           </figcaption>
         </figure>
         <figure>
@@ -533,8 +532,8 @@
         </div>
         <div>
           <p>
-            窗口关掉之后压力也不会消失：标题栏常驻一行 <code>欠 20 天 · 整理错题</code>，
-            总欠账和最紧的那条并排。不打开任何东西，也知道自己欠着账。
+            窗口关掉之后压力也不会消失：标题栏常驻一行 <code>剩 6 件 · 整理错题</code>，
+            还剩几件事、最紧的是哪一件，不打开任何东西也在视线里。
           </p>
           <p>
             它不会自动消失，也不会在你折叠窗口时再弹一次——折叠就是明确地表示「现在不想看」。
@@ -613,7 +612,7 @@
         </div>
         <div class="tenet">
           <dt>无删除</dt>
-          <dd>没有删除键，只有三个签字出口：继续、挂账、放弃。允许多个任务同时进行。</dd>
+          <dd>没有删除键，只有三个签字出口：继续、挂账、放弃。任务只有「未完成」和「已完成」，没有「进行中」。</dd>
         </div>
         <div class="tenet">
           <dt>放弃不减债</dt>
@@ -649,8 +648,8 @@
             <td>停滞满七天逐条质询：继续 / 挂账（写明回看日）/ 放弃（欠账定格，永久计入总账）。未逾期的任务只给前两个出口。</td>
           </tr>
           <tr>
-            <th>标题栏欠账</th>
-            <td>常驻一行 <code>欠 N 天 · 最紧那条</code>，含已放弃任务的定格部分。不打开任何面板也在视线里。</td>
+            <th>标题栏剩余</th>
+            <td>常驻一行 <code>剩 N 件 · 最紧那条</code>，只报还剩几件事。剩零件事时换成强调色的 <code>ALL CLEAR</code>。</td>
           </tr>
           <tr>
             <th>总账</th>
@@ -684,30 +683,10 @@
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="idx mono">05</span>
-        <h2>技术栈</h2>
-      </div>
-      <div class="cols">
-        <p>
-          Tauri 2 · Vue 3 · TypeScript · Vite · Tailwind CSS v4 · shadcn-vue (reka-ui) · vue-router · vue-i18n。
-          安装包体积小，内存占用低，Windows 上跑在系统自带的 WebView2 里。
-        </p>
-        <p>
-          字体随包自托管，不走 CDN：正文 <a href="https://github.com/rsms/inter">Inter</a>，
-          数字与标题栏 <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a>，均为 SIL OFL 1.1。
-          中文回退到系统 UI 字体。
-        </p>
-      </div>
-    </div>
-  </section>
-
   <section id="download">
     <div class="wrap">
       <div class="sec-head">
-        <span class="idx mono">06</span>
+        <span class="idx mono">05</span>
         <h2>下载</h2>
         <span class="note">由 CI 构建</span>
       </div>
@@ -725,13 +704,10 @@
           <span>deb / AppImage · x86_64</span>
         </div>
       </div>
-      <div class="actions">
+      <div class="actions" style="display: flex; ">
         <a class="btn btn-primary" href="https://github.com/yoruniubi/Horiquest/releases/latest">前往 Releases</a>
         <a class="btn" href="https://github.com/yoruniubi/Horiquest">GitHub</a>
       </div>
-      <p class="not">
-        推送 <code>v*.*.*</code> 标签触发构建，产物挂在草稿 Release 上。
-      </p>
     </div>
   </section>
 
@@ -739,11 +715,11 @@
 
 <footer>
   <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; width: 100%;">
-    <span class="mono">MIT</span>
+    <span class="mono">License:MIT</span>
+    <span>字体 <a href="https://github.com/rsms/inter">Inter</a> / <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a> · SIL OFL 1.1</span>
     <span>© 2026 Horiquest</span>
     <span class="spacer"></span>
     <a href="https://github.com/yoruniubi/Horiquest">GitHub</a>
-    <a href="https://linux.do">Linux.do</a>
   </div>
 </footer>
 

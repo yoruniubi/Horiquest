@@ -73,7 +73,7 @@ function submit() {
         <Input
           v-model="title"
           :placeholder="t('hud.namePlaceholder')"
-          class="h-9 rounded-sm border-border bg-hq-surface text-sm shadow-none placeholder:text-hq-text-dim dark:bg-hq-surface focus-visible:ring-1 focus-visible:ring-hq-accent"
+          class="h-9 rounded-btn border-border bg-hq-surface text-sm shadow-none placeholder:text-hq-text-dim dark:bg-hq-surface focus-visible:ring-1 focus-visible:ring-hq-accent"
           autofocus
         />
 
@@ -84,7 +84,7 @@ function submit() {
             type="date"
             :min="minDate"
             :aria-invalid="invalid || undefined"
-            class="h-9 w-full rounded-sm border-border bg-hq-surface text-[13px] tabular-nums [color-scheme:dark] focus-visible:ring-1 focus-visible:ring-hq-accent"
+            class="h-9 w-full rounded-btn border-border bg-hq-surface text-[13px] tabular-nums color-scheme:dark focus-visible:ring-1 focus-visible:ring-hq-accent"
             @input="invalid = false"
           />
         </label>
@@ -94,17 +94,19 @@ function submit() {
 
         <DialogFooter class="mt-1 flex-row justify-between gap-2 sm:justify-between">
           <Button
-            type="button"
-            variant="ghost"
-            class="h-9 flex-1 rounded-sm border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
-            @click="close"
-          >{{ t("hud.cancel") }}</Button>
-          <Button
             type="submit"
             variant="outline"
-            class="h-9 flex-1 rounded-sm border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98] disabled:border-hq-border disabled:bg-transparent disabled:text-hq-text-dim"
+            class="h-9 flex-1 rounded-btn border-hq-accent/70 bg-hq-accent/10 text-[13px] font-normal text-hq-accent hover:bg-hq-accent/20 hover:text-hq-accent active:scale-[0.98] disabled:border-hq-border disabled:bg-transparent disabled:text-hq-text-dim"
             :disabled="!title.trim() || !due"
-          >{{ t("hud.submit") }}</Button>
+          >{{ t("hud.submit") }}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            class="h-9 flex-1 rounded-btn border border-hq-border text-[13px] font-normal text-hq-text-muted hover:border-hq-border-hover hover:bg-hq-surface-hover hover:text-hq-text active:scale-[0.98]"
+            @click="close"
+          >{{ t("hud.cancel") }}</Button>
+          
         </DialogFooter>
       </form>
     </DialogContent>

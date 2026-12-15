@@ -13,7 +13,7 @@ import { pulseTask, pulseTaskId } from "@/lib/highlight";
 import { openOwed, owedNow, recordToday } from "@/lib/ledger";
 import { closePressure, pressureOpen } from "@/lib/pressure";
 import { closeSettle, openSettle, openWorstSettle, settleId, staleTasks } from "@/lib/settle";
-import { addTask, completeTask, dateInputToDueAt, daysUntil, openTasks, startTask } from "@/lib/tasks";
+import { addTask, completeTask, dateInputToDueAt, daysUntil, openTasks } from "@/lib/tasks";
 
 const { t } = useI18n();
 
@@ -40,10 +40,6 @@ function onCreated(title: string, due: string) {
   if (dueAt === null) return;
   addTask(title, dueAt);
   recordToday();
-}
-
-function onStart(id: string) {
-  startTask(id);
 }
 
 function onComplete(id: string) {
@@ -129,7 +125,6 @@ onBeforeUnmount(() => {
             :task="task"
             :now="now"
             :highlight="highlightId === task.id || pulseTaskId === task.id"
-            @start="onStart"
             @complete="onComplete"
             @settle="onSettle"
           />
@@ -146,7 +141,7 @@ onBeforeUnmount(() => {
       <Button
         v-if="stale.length"
         variant="ghost"
-        class="h-9 shrink-0 rounded-sm border border-hq-danger/40 px-2 font-mono text-[11px] font-normal tabular-nums text-hq-danger transition-colors duration-120 ease-out hover:bg-hq-danger/10 hover:text-hq-danger active:scale-[0.98]"
+        class="h-9 shrink-0 rounded-btn border border-hq-danger/40 px-2 text-[11px] font-normal tabular-nums text-hq-danger transition-colors duration-120 ease-out hover:bg-hq-danger/10 hover:text-hq-danger active:scale-[0.98]"
         @click="onSettleWorst"
       >{{ t("hud.settle", { n: stale.length }) }}</Button>
     </div>
