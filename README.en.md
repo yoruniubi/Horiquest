@@ -13,9 +13,7 @@
 ![Vite](https://img.shields.io/badge/Vite-8-8fbacb?labelColor=15181c&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-8fbacb?labelColor=15181c&logo=tailwindcss&logoColor=white)
 
-[![release](https://img.shields.io/github/v/release/yoruniubi/Horiquest?label=release&labelColor=15181c&color=8fbacb)](https://github.com/yoruniubi/Horiquest/releases)
-[![downloads](https://img.shields.io/github/downloads/yoruniubi/Horiquest/total?label=downloads&labelColor=15181c&color=8fbacb)](https://github.com/yoruniubi/Horiquest/releases)
-[![license](https://img.shields.io/github/license/yoruniubi/Horiquest?label=license&labelColor=15181c&color=8fbacb)](LICENSE)
+
 
 </div>
 
