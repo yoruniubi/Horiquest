@@ -2,7 +2,9 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
+import { listen } from "@tauri-apps/api/event";
 import { ChevronDown, ChevronLeft, Minus, Settings, X } from "@lucide/vue";
+import ExitDialog from "@/components/ExitDialog.vue";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { recordToday } from "@/lib/ledger";
@@ -10,7 +12,14 @@ import { prefs, setCollapsed } from "@/lib/prefs";
 import { closePressure, runDailyCheck, showPressure } from "@/lib/pressure";
 import { closeSettle } from "@/lib/settle";
 import { pendingCount } from "@/lib/tasks";
-import { applyCollapsed, hideWindow, quitApp } from "@/lib/window";
+import {
+  anchor,
+  applyCollapsed,
+  askExit,
+  exitAsk,
+  hideWindow,
+  initWindow,
+} from "@/lib/window";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -18,6 +27,16 @@ const router = useRouter();
 
 const collapsed = computed(() => prefs.value.collapsed);
 const isSetting = computed(() => route.name === "Setting");
+
+// 贴在左右两侧时折叠成竖条，其余情况是横条
+const vertical = computed(
+  () => collapsed.value && (anchor.value === "left" || anchor.value === "right"),
+);
+const chevron = computed(() => {
+  if (!collapsed.value) return "rotate-0";
+  if (!vertical.value) return "rotate-180";
+  return anchor.value === "left" ? "-rotate-90" : "rotate-90";
+});
 
 const tick = ref(0);
 const pending = computed(() => {
@@ -33,10 +52,6 @@ function minimize() {
   void hideWindow();
 }
 
-function quit() {
-  void quitApp();
-}
-
 // 折叠 = 暂时不想被打扰：把提醒收掉，展开时也不重弹
 watch(collapsed, (value) => {
   void applyCollapsed(value);
@@ -46,8 +61,11 @@ watch(collapsed, (value) => {
   }
 });
 
-onMounted(() => {
-  void applyCollapsed(collapsed.value);
+onMounted(async () => {
+  await initWindow();
+  await applyCollapsed(collapsed.value);
+  // 托盘菜单的「退出」也走同一个确认框
+  void listen("exit-requested", askExit);
   recordToday();
   showPressure();
   runDailyCheck();
@@ -62,7 +80,7 @@ onMounted(() => {
 <template>
   <TooltipProvider :delay-duration="300">
     <div
-      class="hq-shell group/shell flex h-full flex-col overflow-hidden border transition-[background-color,border-color] duration-160 ease-out"
+      class="hq-shell group/shell relative flex h-full flex-col overflow-hidden border transition-[background-color,border-color] duration-160 ease-out"
       :class="
         collapsed
           ? 'border-transparent bg-hq-bg/25 hover:border-hq-border/70 hover:bg-hq-bg/80'
@@ -71,8 +89,12 @@ onMounted(() => {
     >
       <header
         data-tauri-drag-region="deep"
-        class="flex h-10 shrink-0 items-center gap-1 border-b pr-1.5 pl-3 transition-[border-color] duration-160 select-none"
-        :class="collapsed ? 'border-transparent' : 'border-hq-border'"
+        class="flex shrink-0 transition-[border-color] duration-160 select-none"
+        :class="[
+          vertical ? 'h-full w-10 flex-col items-center py-1.5' : 'h-10 items-center gap-1 pr-1.5 pl-3',
+          vertical ? 'border-l' : 'border-b',
+          collapsed ? 'border-transparent' : 'border-hq-border',
+        ]"
       >
         <Button
           v-if="isSetting"
@@ -87,7 +109,7 @@ onMounted(() => {
 
         <span
           class="shrink-0 font-mono text-[11px] font-semibold tracking-[0.16em] text-hq-text"
-          :class="collapsed && 'text-shadow'"
+          :class="[collapsed && 'text-shadow', vertical && 'hq-vertical']"
         >
           {{ t("app.name") }}
         </span>
@@ -96,16 +118,19 @@ onMounted(() => {
 
         <span
           v-else
-          class="ml-1 flex min-w-0 flex-1 items-baseline gap-1.5 pr-1 text-[11px] tabular-nums"
-          :class="collapsed && 'text-shadow'"
+          class="flex min-w-0 flex-1 justify-center text-[11px] tabular-nums"
+          :class="[
+            vertical ? 'items-center' : 'ml-1 items-baseline gap-1.5 pr-1',
+            collapsed && 'text-shadow',
+          ]"
         >
           <span
             class="shrink-0 tabular-nums"
-            :class="pending === 0 ? 'text-hq-accent' : 'text-hq-text'"
+            :class="[pending === 0 ? 'text-hq-accent' : 'text-hq-text', vertical && 'hq-vertical']"
           >{{ pending > 0 ? t("app.left", { n: pending }) : t("hud.emptyTitle") }}</span>
         </span>
 
-        <div class="flex shrink-0 items-center">
+        <div class="flex shrink-0 items-center" :class="vertical && 'flex-col'">
           <Tooltip v-if="!isSetting">
             <TooltipTrigger as-child>
               <Button
@@ -130,10 +155,7 @@ onMounted(() => {
                 :aria-label="collapsed ? t('app.expand') : t('app.collapse')"
                 @click="toggleCollapse"
               >
-                <ChevronDown
-                  class="transition-transform duration-200 ease-out"
-                  :class="collapsed ? 'rotate-180' : 'rotate-0'"
-                />
+                <ChevronDown class="transition-transform duration-200 ease-out" :class="chevron" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom">
@@ -163,7 +185,7 @@ onMounted(() => {
                 size="icon-xs"
                 class="size-7 text-hq-text-muted hover:bg-hq-surface-hover hover:text-hq-danger"
                 :aria-label="t('app.quit')"
-                @click="quit"
+                @click="askExit"
               >
                 <X />
               </Button>
@@ -176,6 +198,8 @@ onMounted(() => {
       <main v-if="!collapsed" class="hq-unfold flex min-h-0 flex-1 flex-col">
         <RouterView />
       </main>
+
+      <ExitDialog v-if="exitAsk" />
     </div>
   </TooltipProvider>
 </template>
@@ -188,6 +212,12 @@ onMounted(() => {
 /* 折叠状态浮在桌面上，光晕颜色由主题决定：深色底用黑晕，浅色底用白晕 */
 .text-shadow {
   text-shadow: var(--hq-text-shadow);
+}
+
+/* 竖条里的文字竖排直立，不用歪头看 */
+.hq-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
 }
 
 .hq-unfold {

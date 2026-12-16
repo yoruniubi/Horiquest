@@ -13,11 +13,7 @@
 ![Vite](https://img.shields.io/badge/Vite-8-8fbacb?labelColor=15181c&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-8fbacb?labelColor=15181c&logo=tailwindcss&logoColor=white)
 
-
-
 </div>
-
----
 
 ## What it is
 
@@ -88,7 +84,7 @@ That one result explains most of what this app does, and most of what it refuses
 
 | | |
 |---|---|
-| Always-on-top window | Frameless, transparent, 320×420, collapsible to a 40px title bar that stays see-through until hovered |
+| Always-on-top window | Frameless, transparent, 320×420; snaps when released within 24px of a screen edge, remembers where it was and reopens there. Collapses to 40px: a horizontal bar at the top, a vertical strip (upright vertical text) on either side. Stays see-through until hovered |
 | Task list | One row per task, 56px tall, hairline separators; anything idle for seven days puts its idle count under the title, and the `⋯` at the end of the row asks whether it still stands |
 | Deadline tones | `N days left` (muted) → `≤3 days` (amber) → `due today` (amber) → `N days overdue` (dark red) |
 | Completion | 120ms highlight → square particles → `CLEAR` and `N days paid off` → row removed, list slides up. Clearing the last of the debt upgrades it to an accent `SETTLED` with a `nothing owed` sub-line (or `Nd abandoned, still owed` while the ledger still holds given-up debt), with double the particles. While the banner runs the list area is covered by a flat scrim, so the `ALL CLEAR` empty state that appears the moment the list empties cannot compete with it |
@@ -102,7 +98,7 @@ That one result explains most of what this app does, and most of what it refuses
 | Persistence | One plain JSON file per machine — `store.json` in the OS config dir, hand-editable. No accounts, no network |
 | i18n | 简体中文 / English, switchable at runtime |
 | Dark / light | Three choices in settings: follow the system, dark, or light. Dark is near-black; light is paper white with ink text. Defaults to following the system, and switches the moment your OS does |
-| System tray | The window lives in the tray: left-click toggles it, the menu offers show/hide and quit. `−` hides to the tray, `✕` quits (flushing the store first), Alt+F4 hides. On Linux, AppIndicator delivers no click events, so the menu is the only way in |
+| System tray | The window lives in the tray: left-click toggles it, the menu offers show/hide and quit. `−` hides to the tray, both `✕` and the tray menu's Quit ask for confirmation first, then flush and exit; Alt+F4 hides. On Linux, AppIndicator delivers no click events, so the menu is the only way in |
 
 ## Deliberately not included
 

@@ -10,7 +10,6 @@ export interface DebtItem {
 
 export interface Debt {
   items: DebtItem[];
-  upcoming: { task: Task; days: number }[];
   overdueCount: number;
   totalOverdueDays: number;
   worstDays: number;
@@ -34,25 +33,19 @@ export function debtOf(task: Task, now = Date.now()): DebtItem | null {
 
 export function summarizeDebt(tasks: Task[], now = Date.now()): Debt {
   const items: DebtItem[] = [];
-  const upcoming: { task: Task; days: number }[] = [];
 
   for (const task of tasks) {
     if (task.dueAt === null) continue;
     const days = daysUntil(task.dueAt, now);
-    if (days >= 0) {
-      upcoming.push({ task, days });
-      continue;
-    }
+    if (days >= 0) continue;
     const item = debtOf(task, now);
     if (item) items.push(item);
   }
 
   items.sort((a, b) => b.overdueDays - a.overdueDays);
-  upcoming.sort((a, b) => a.days - b.days);
 
   return {
     items,
-    upcoming,
     overdueCount: items.length,
     totalOverdueDays: items.reduce((sum, item) => sum + item.overdueDays, 0),
     worstDays: items[0]?.overdueDays ?? 0,

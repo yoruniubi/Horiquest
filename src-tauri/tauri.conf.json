@@ -23,9 +23,7 @@
         "alwaysOnTop": true,
         "shadow": false,
         "skipTaskbar": true,
-        "center": false,
-        "x": 24,
-        "y": 24
+        "center": false
       }
     ],
     "security": {

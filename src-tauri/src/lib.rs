@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Manager, WindowEvent,
+    AppHandle, Emitter, Manager, WindowEvent,
 };
 
 const TRAY_ID: &str = "main";
@@ -27,6 +27,17 @@ fn toggle_window(app: &AppHandle) {
         let _ = window.show();
         let _ = window.set_focus();
     }
+}
+
+// 退出前先问一句：把窗口亮出来交给前端的确认框，确认后才真退
+fn ask_exit(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let _ = window.show();
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+    let _ = window.emit("exit-requested", ());
 }
 
 fn build_menu(app: &AppHandle, locale: &str) -> tauri::Result<Menu<tauri::Wry>> {
@@ -107,7 +118,7 @@ pub fn run() {
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "toggle" => toggle_window(app),
-                    "quit" => app.exit(0),
+                    "quit" => ask_exit(app),
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {

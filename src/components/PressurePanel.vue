@@ -26,15 +26,15 @@ const SHOWN = 3;
 const debt = computed(() => summarizeDebt(props.tasks, props.now));
 const shown = computed(() => debt.value.items.slice(0, SHOWN));
 const hiddenCount = computed(() => Math.max(0, debt.value.overdueCount - SHOWN));
-const upcoming = computed(() => debt.value.upcoming.slice(0, 2));
 
-const firstTaskId = computed(() => (debt.value.items[0] ?? debt.value.upcoming[0])?.task.id ?? "");
+const firstTaskId = computed(() => debt.value.items[0]?.task.id ?? "");
 
+// 单据式清单，不是四宫格仪表盘
 const stats = computed(() => [
-  { value: debt.value.totalOverdueDays, label: t("dialog.debtDays") },
-  { value: debt.value.overdueCount, label: t("dialog.debtCount") },
-  { value: debt.value.worstDays, label: t("dialog.debtWorst") },
-  { value: `${debt.value.worstFactor.toFixed(1)}×`, label: t("dialog.debtRatio") },
+  { label: t("dialog.debtDays"), value: t("dialog.unitDays", { n: debt.value.totalOverdueDays }) },
+  { label: t("dialog.debtCount"), value: t("dialog.unitTasks", { n: debt.value.overdueCount }) },
+  { label: t("dialog.debtWorst"), value: t("dialog.unitDays", { n: debt.value.worstDays }) },
+  { label: t("dialog.debtRatio"), value: t("dialog.unitTimes", { n: debt.value.worstFactor.toFixed(1) }) },
 ]);
 
 const taunt = ref("");
@@ -65,22 +65,17 @@ function goStart() {
       <TauntGlyph />
       <p class="text-[13px] leading-[1.4] text-hq-text">{{ taunt }}</p>
     </div>
-    <p v-else class="text-sm text-hq-text">{{ t("dialog.opening") }}</p>
-
     <div
       v-if="debt.overdueCount > 0"
-      class="grid grid-cols-4 rounded-sm border border-hq-border bg-hq-surface"
+      class="flex flex-col gap-1 border-y border-hq-border py-2"
     >
       <div
-        v-for="(stat, i) in stats"
+        v-for="stat in stats"
         :key="stat.label"
-        class="flex flex-col items-center gap-1.5 py-3"
-        :class="i > 0 && 'border-l border-hq-border'"
+        class="flex items-baseline justify-between gap-3"
       >
-        <span
-          class="text-xl leading-none font-semibold tracking-[-0.01em] tabular-nums text-hq-danger"
-        >{{ stat.value }}</span>
-        <span class="text-[11px] leading-none text-hq-text-muted">{{ stat.label }}</span>
+        <span class="text-[11px] tracking-[0.04em] text-hq-text-muted">{{ stat.label }}</span>
+        <span class="text-[13px] leading-none font-semibold tabular-nums text-hq-danger">{{ stat.value }}</span>
       </div>
     </div>
 
@@ -100,14 +95,6 @@ function goStart() {
         {{ t("dialog.moreOverdue", { n: hiddenCount }) }}
       </p>
     </div>
-
-    <p v-for="item in upcoming" :key="item.task.id" class="text-[11px] text-hq-text-muted">
-      {{ item.days === 0
-        ? t("dialog.dueToday", { title: item.task.title })
-        : t("dialog.remaining", { title: item.task.title, n: item.days }) }}
-    </p>
-
-    <p class="text-sm font-medium text-hq-text">{{ t("dialog.question") }}</p>
 
     <div class="flex gap-2">
       <Button
