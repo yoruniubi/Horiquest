@@ -4,6 +4,7 @@ import { prefs } from "@/lib/prefs";
 import { playDone } from "@/lib/sfx";
 import { rotate } from "@/lib/taunt";
 import { useI18n } from "vue-i18n";
+import TauntGlyph from "./TauntGlyph.vue";
 
 const props = defineProps<{ count: number; paid: number; settled?: boolean; frozen?: number }>();
 const emit = defineEmits<{ done: [] }>();
@@ -15,6 +16,8 @@ const line = ref("");
 const life = ref(700);
 // 横幅 700ms 就闪完了，那句话要留够能读完的时间
 const LINE_MS = 2000;
+// 台词等 CLEAR 先落地再接话，看起来才像有人回嘴
+const LINE_DELAY = 250;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
 watch(
@@ -27,7 +30,7 @@ watch(
     line.value =
       tone === "off" ? "" : rotate(key, t(`taunt.${tone}.${key}`).split("§"));
     playDone(Boolean(props.settled));
-    life.value = line.value ? LINE_MS : props.settled ? 950 : 700;
+    life.value = line.value ? LINE_MS + LINE_DELAY : props.settled ? 950 : 700;
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
       visible.value = false;
@@ -67,9 +70,12 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
     </span>
     <span
       v-if="line"
-      class="hq-taunt relative text-[11px] text-hq-text-muted"
+      class="hq-taunt relative flex max-w-66 items-start gap-2 text-left"
       :style="{ '--hq-line-ms': `${LINE_MS}ms` }"
-    >{{ line }}</span>
+    >
+      <TauntGlyph />
+      <span class="text-[12px] leading-[1.45] text-hq-text">{{ line }}</span>
+    </span>
   </div>
 </template>
 
@@ -127,7 +133,7 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
 }
 
 .hq-taunt {
-  animation: hq-taunt var(--hq-line-ms, 2000ms) ease-out both;
+  animation: hq-taunt var(--hq-line-ms, 2000ms) ease-out 250ms both;
 }
 
 @keyframes hq-taunt {

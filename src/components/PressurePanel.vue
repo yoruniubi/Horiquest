@@ -8,6 +8,7 @@ import { closePressure } from "@/lib/pressure";
 import { playOverdue } from "@/lib/sfx";
 import { rotate, tierOf } from "@/lib/taunt";
 import type { Task } from "@/lib/tasks";
+import TauntGlyph from "./TauntGlyph.vue";
 
 const props = defineProps<{
   tasks: Task[];
@@ -61,28 +62,8 @@ function goStart() {
     class="absolute inset-0 z-30 flex flex-col justify-center gap-3 border-t border-hq-danger/30 bg-hq-bg/95 px-3"
   >
     <div v-if="taunt" class="flex items-start gap-2">
-      <svg
-        class="mt-0.5 size-4 shrink-0 text-hq-danger"
-        viewBox="0 0 16 16"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M3 5h4M9 5h4"
-          stroke="currentColor"
-          stroke-width="1.2"
-          stroke-linecap="round"
-        />
-        <circle cx="5" cy="7.8" r="1.3" fill="currentColor" />
-        <circle cx="11" cy="7.8" r="1.3" fill="currentColor" />
-        <path
-          d="M5.6 11.3c1.3 1.1 3.5 1.1 4.8 0"
-          stroke="currentColor"
-          stroke-width="1.2"
-          stroke-linecap="round"
-        />
-      </svg>
-      <p class="text-[13px] leading-snug text-hq-text">{{ taunt }}</p>
+      <TauntGlyph />
+      <p class="text-[13px] leading-[1.4] text-hq-text">{{ taunt }}</p>
     </div>
     <p v-else class="text-sm text-hq-text">{{ t("dialog.opening") }}</p>
 
