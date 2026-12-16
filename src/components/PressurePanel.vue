@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { summarizeDebt } from "@/lib/debt";
 import { prefs } from "@/lib/prefs";
 import { closePressure } from "@/lib/pressure";
+import { playOverdue } from "@/lib/sfx";
 import { rotate, tierOf } from "@/lib/taunt";
 import type { Task } from "@/lib/tasks";
 
@@ -44,6 +45,7 @@ onMounted(() => {
   const tier = tierOf(days);
   const lines = t(`taunt.${tone}.${tier}`, { n: days }).split("§");
   taunt.value = rotate(`${tone}:${tier}`, lines);
+  playOverdue();
 });
 
 function goStart() {

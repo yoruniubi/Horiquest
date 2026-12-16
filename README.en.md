@@ -31,13 +31,17 @@ It never cheers you on. There are no points, levels or badges, and no unfinished
 
 ## Screenshots
 
-| Task list | Overdue warning | Ledger |
+| Task list | Overdue warning | Settle |
 | --- | --- | --- |
-| <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, given-up totals and clean days"> |
+| <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/settle.png" width="270" alt="Settle: the ⋯ at the end of a row asks the question — keep going, discard or give up"> |
 
-| Settled | Nothing owed |
+| Completion | Settled |
 | --- | --- |
-| <img src="docs/screenshots/settled.png" width="270" alt="Settled: clearing the last open overdue task turns the banner into an accent SETTLED"> | <img src="docs/screenshots/clean.png" width="270" alt="Nothing owed: the ledger shows days clean and the best run"> |
+| <img src="docs/screenshots/clear.png" width="270" alt="Completion: CLEAR and N days paid off, with the list area covered by a flat scrim"> | <img src="docs/screenshots/settled.png" width="270" alt="Settled: clearing the last open overdue task turns the banner into an accent SETTLED"> |
+
+| Ledger | Nothing owed |
+| --- | --- |
+| <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, given-up totals and clean days"> | <img src="docs/screenshots/clean.png" width="270" alt="Nothing owed: the ledger shows days clean and the best run"> |
 
 ## Design tenets
 
@@ -87,13 +91,14 @@ That one result explains most of what this app does, and most of what it refuses
 | | |
 |---|---|
 | Always-on-top window | Frameless, transparent, 320×420, collapsible to a 40px title bar that stays see-through until hovered |
-| Task list | One row per task, 56px tall, hairline separators; anything idle for seven days puts its idle count under the title, and clicking that count opens the settle panel |
+| Task list | One row per task, 56px tall, hairline separators; anything idle for seven days puts its idle count under the title, and the `⋯` at the end of the row asks whether it still stands |
 | Deadline tones | `N days left` (muted) → `≤3 days` (amber) → `due today` (amber) → `N days overdue` (dark red) |
-| Completion | 120ms highlight → square particles → `CLEAR` and `N days paid off` → row removed, list slides up. Clearing the last of the debt upgrades it to an accent `SETTLED · nothing owed`, with double the particles |
+| Completion | 120ms highlight → square particles → `CLEAR` and `N days paid off` → row removed, list slides up. Clearing the last of the debt upgrades it to an accent `SETTLED` with a `nothing owed` sub-line (or `Nd abandoned, still owed` while the ledger still holds given-up debt), with double the particles. While the banner runs the list area is covered by a flat scrim, so the `ALL CLEAR` empty state that appears the moment the list empties cannot compete with it |
 | Three exits | The `⋯` at the end of a row opens the question — does this still stand? Keep going resets the idle clock while the debt keeps running; discarding removes the task outright, recording neither debt nor history; giving up freezes the debt and counts it forever. Tasks that are not yet overdue are not offered "give up". Anything idle for seven days is questioned one at a time from the `settle N` button in the footer |
 | Warning voice | The same character speaks at exactly two moments. **In the pressure panel**: on launch and once a day at the configured check time (22:00 by default) — tiered by the longest overdue run (1 / 3 / 7 / 14 days), six lines per tier at the mesugaki setting and three at big sister, drawn from a shuffled bag so nothing repeats within a round; with nothing overdue she stays quiet. **On every completion**: one of five lines when the task was on time, one of five tsundere lines when it paid down debt (three each at big sister), staying on screen for 2s after the 700ms `CLEAR` flash has gone. Settings offer mesugaki / big sister / shut up, mesugaki by default. Wording only — no number ever changes |
+| Sound | Off by default; three settings: sound + voice / sound only / off. **Effects**: a synthesised wooden stamp on every completion (240ms), swapped for a stamp plus a rising two-note figure when the last debt is cleared (1.2s). **Voice**: two trigger moments only — one line on an overdue reminder, one on completion; both follow the tone setting (mesugaki / big sister), two takes alternate per state, eight files in `public/audios/`, drawn without repeats within a round. Only one voice line plays at a time; a missing file simply plays nothing |
 | Deadline reminder | On launch and daily at a configurable time. Opens with the numbers that hurt: total days owed, tasks late, longest overdue, worst ratio, plus per-task `overdue / planned / ×over / idle`. Never auto-dismisses |
-| Tasks left in the title bar | One line, always there: `6 left · the tightest one`. It reports only how many tasks remain and which one is tightest; at zero it becomes an accent `ALL CLEAR` |
+| Tasks left in the title bar | One line, always there: `6 left`. It reports only how many tasks remain; at zero it becomes an accent `ALL CLEAR` |
 | Ledger | On the settings page: current debt, seven-day change (paying down shows in the accent colour), a thirty-day debt curve (one point per day), how many tasks were given up and for how many days, days clean and the best run |
 | Deadline required | Work without a deadline is not a debt; creating a task requires a date |
 | Persistence | One plain JSON file per machine — `store.json` in the OS config dir, hand-editable. No accounts, no network |

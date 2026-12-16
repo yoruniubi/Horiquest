@@ -1,6 +1,8 @@
 import { ref, watch } from "vue";
 import type { ThemeMode } from "../theme";
 import type { Tone } from "./taunt";
+
+export type Sound = "all" | "sfx" | "off";
 import { getItem, setItem } from "./storage";
 
 const STORAGE_KEY = "horiquest:prefs:v1";
@@ -11,6 +13,7 @@ export interface Prefs {
   ddlCheckTime: string;
   lastCheckDate: string;
   tone: Tone;
+  sound: Sound;
 }
 
 const DEFAULTS: Prefs = {
@@ -19,10 +22,12 @@ const DEFAULTS: Prefs = {
   ddlCheckTime: "22:00",
   lastCheckDate: "",
   tone: "full",
+  sound: "off",
 };
 
 const THEMES: ThemeMode[] = ["system", "dark", "light"];
 const TONES: Tone[] = ["full", "mild", "off"];
+const SOUNDS: Sound[] = ["all", "sfx", "off"];
 
 function loadPrefs(): Prefs {
   try {
@@ -37,6 +42,7 @@ function loadPrefs(): Prefs {
       lastCheckDate:
         typeof parsed.lastCheckDate === "string" ? parsed.lastCheckDate : DEFAULTS.lastCheckDate,
       tone: TONES.includes(parsed.tone as Tone) ? (parsed.tone as Tone) : DEFAULTS.tone,
+      sound: SOUNDS.includes(parsed.sound as Sound) ? (parsed.sound as Sound) : DEFAULTS.sound,
     };
   } catch {
     return { ...DEFAULTS };
@@ -61,6 +67,10 @@ export function setTheme(theme: ThemeMode) {
 
 export function setTone(tone: Tone) {
   prefs.value.tone = tone;
+}
+
+export function setSound(sound: Sound) {
+  prefs.value.sound = sound;
 }
 
 export function setDdlCheckTime(time: string) {

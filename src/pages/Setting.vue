@@ -8,7 +8,8 @@ import { currentLocale, setLocale, type AppLocale } from "@/i18n";
 import { setThemeMode } from "@/lib/appearance";
 import { abandonedDebt } from "@/lib/debt";
 import { bestDays, cleanDays, ledger, owedNow } from "@/lib/ledger";
-import { prefs, setDdlCheckTime, setTone } from "@/lib/prefs";
+import { prefs, setDdlCheckTime, setSound, setTone } from "@/lib/prefs";
+import type { Sound } from "@/lib/prefs";
 import type { Tone } from "@/lib/taunt";
 import { storePath } from "@/lib/storage";
 import { pendingCount, tasks } from "@/lib/tasks";
@@ -34,6 +35,13 @@ const tones = computed<{ value: Tone; label: string }[]>(() => [
   { value: "off", label: t("setting.toneOff") },
 ]);
 const activeTone = computed(() => prefs.value.tone);
+
+const sounds = computed<{ value: Sound; label: string }[]>(() => [
+  { value: "all", label: t("setting.soundAll") },
+  { value: "sfx", label: t("setting.soundSfx") },
+  { value: "off", label: t("setting.soundOff") },
+]);
+const activeSound = computed(() => prefs.value.sound);
 
 const activeLocale = computed(() => currentLocale());
 const checkTime = computed({
@@ -139,6 +147,27 @@ const delta7 = computed(() => {
           >{{ item.label }}</button>
         </div>
         <p class="text-[11px] text-hq-text-dim">{{ t("setting.toneDesc") }}</p>
+      </section>
+
+      <Separator class="bg-hq-border" />
+
+      <section class="flex flex-col gap-2">
+        <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.sound") }}</h2>
+        <div class="flex gap-1.5">
+          <button
+            v-for="item in sounds"
+            :key="item.value"
+            type="button"
+            class="h-8 flex-1 cursor-pointer rounded-btn border text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
+            :class="
+              activeSound === item.value
+                ? 'border-hq-accent/70 bg-hq-accent/10 text-hq-accent'
+                : 'border-hq-border text-hq-text-muted hover:border-hq-border-hover hover:text-hq-text'
+            "
+            @click="setSound(item.value)"
+          >{{ item.label }}</button>
+        </div>
+        <p class="text-[11px] text-hq-text-dim">{{ t("setting.soundDesc") }}</p>
       </section>
 
       <Separator class="bg-hq-border" />

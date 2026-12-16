@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from "vue";
 import { prefs } from "@/lib/prefs";
+import { playDone } from "@/lib/sfx";
 import { rotate } from "@/lib/taunt";
 import { useI18n } from "vue-i18n";
 
@@ -11,6 +12,7 @@ const { t } = useI18n();
 
 const visible = ref(false);
 const line = ref("");
+const life = ref(700);
 // 横幅 700ms 就闪完了，那句话要留够能读完的时间
 const LINE_MS = 2000;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
@@ -24,14 +26,13 @@ watch(
     const key = props.paid > 0 ? "reverse" : "done";
     line.value =
       tone === "off" ? "" : rotate(key, t(`taunt.${tone}.${key}`).split("§"));
+    playDone(Boolean(props.settled));
+    life.value = line.value ? LINE_MS : props.settled ? 950 : 700;
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(
-      () => {
-        visible.value = false;
-        emit("done");
-      },
-      line.value ? LINE_MS : props.settled ? 950 : 700,
-    );
+    hideTimer = setTimeout(() => {
+      visible.value = false;
+      emit("done");
+    }, life.value);
   },
   { immediate: true },
 );
@@ -44,8 +45,12 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
     v-if="visible"
     class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5"
   >
+    <div
+      class="hq-scrim pointer-events-auto absolute inset-0 bg-hq-bg"
+      :style="{ '--hq-scrim-ms': `${life}ms` }"
+    />
     <span
-      class="hq-clear flex flex-col items-center gap-1.5"
+      class="hq-clear relative flex flex-col items-center gap-1.5"
       :class="settled && 'hq-settled'"
       :style="{ '--hq-ms': settled ? '950ms' : '700ms' }"
     >
@@ -62,13 +67,33 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
     </span>
     <span
       v-if="line"
-      class="hq-taunt text-[11px] text-hq-text-muted"
+      class="hq-taunt relative text-[11px] text-hq-text-muted"
       :style="{ '--hq-line-ms': `${LINE_MS}ms` }"
     >{{ line }}</span>
   </div>
 </template>
 
 <style scoped>
+/* 列表刚清空，「ALL CLEAR」会立刻顶上来；盖上这层，字才落得干净 */
+.hq-scrim {
+  animation: hq-scrim var(--hq-scrim-ms, 700ms) ease-out both;
+}
+
+@keyframes hq-scrim {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .hq-clear {
   letter-spacing: 0.26em;
   text-indent: 0.26em;
@@ -124,6 +149,7 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
 
 @media (prefers-reduced-motion: reduce) {
   .hq-clear,
+  .hq-scrim,
   .hq-taunt {
     animation: none;
     opacity: 1;

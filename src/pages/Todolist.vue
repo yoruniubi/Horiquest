@@ -101,14 +101,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative flex min-h-0 flex-1 flex-col">
-    <ScrollArea class="min-h-0 flex-1">
-      <div v-if="isEmpty" class="flex h-full flex-col items-center justify-center gap-2.5 px-6">
-        <span class="hq-empty-title font-mono text-lg text-hq-accent">{{ t("hud.emptyTitle") }}</span>
-        <p class="text-xs text-hq-text-muted">{{ t("hud.emptyDesc") }}</p>
-      </div>
+    <div v-if="isEmpty" class="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 px-6">
+      <span class="hq-empty-title font-medium text-lg text-hq-accent">{{ t("hud.emptyTitle") }}</span>
+      <p class="text-xs text-hq-text-muted">{{ t("hud.emptyDesc") }}</p>
+    </div>
 
+    <ScrollArea v-else class="min-h-0 flex-1">
       <TransitionGroup
-        v-else
         tag="div"
         name="hq-list"
         class="flex flex-col divide-y divide-hq-border/60"

@@ -5,12 +5,11 @@ import { useRoute, useRouter } from "vue-router";
 import { ChevronDown, ChevronLeft, Minus, Settings, X } from "@lucide/vue";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { summarizeDebt } from "@/lib/debt";
-import { cleanDays, recordToday } from "@/lib/ledger";
+import { recordToday } from "@/lib/ledger";
 import { prefs, setCollapsed } from "@/lib/prefs";
 import { closePressure, runDailyCheck, showPressure } from "@/lib/pressure";
 import { closeSettle } from "@/lib/settle";
-import { openTasks, pendingCount } from "@/lib/tasks";
+import { pendingCount } from "@/lib/tasks";
 import { applyCollapsed, hideWindow, quitApp } from "@/lib/window";
 
 const { t } = useI18n();
@@ -24,14 +23,6 @@ const tick = ref(0);
 const pending = computed(() => {
   void tick.value;
   return pendingCount.value;
-});
-const clean = computed(() => {
-  void tick.value;
-  return cleanDays();
-});
-const worstTitle = computed(() => {
-  void tick.value;
-  return summarizeDebt(openTasks.value).items[0]?.task.title ?? "";
 });
 
 function toggleCollapse() {
@@ -112,10 +103,6 @@ onMounted(() => {
             class="shrink-0 tabular-nums"
             :class="pending === 0 ? 'text-hq-accent' : 'text-hq-text'"
           >{{ pending > 0 ? t("app.left", { n: pending }) : t("hud.emptyTitle") }}</span>
-          <span v-if="pending > 0 && worstTitle" class="truncate text-hq-text-muted">· {{ worstTitle }}</span>
-          <span v-else-if="pending === 0 && clean > 1" class="truncate text-hq-text-muted">
-            {{ t("app.clean", { n: clean }) }}
-          </span>
         </span>
 
         <div class="flex shrink-0 items-center">
