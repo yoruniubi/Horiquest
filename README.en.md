@@ -25,7 +25,7 @@
 
 Most to-do apps are either cumbersome to operate or too weak at reminding; once the number of tasks grows, the list quickly spirals out of control. Introducing a full project-management suite for a handful of items is a disproportionate cost.
 
-Hence Horiquest: a task HUD fixed to a corner of your desktop. It stays within your field of view — not the sort of task manager that can be closed and thereafter disregarded.
+Hence Horiquest: a task HUD fixed to a corner of your desktop. It stays within your field of view — not the sort of task manager that can be closed and thereafter disregarded. It has a personality of its own — a mesugaki, a big sister: finish a task on time and she says something for it (voiced); run overdue and she needles you until you move. If the voice gets to be too much you can switch it off. Tune it however you like.
 
 It never cheers you on. There are no points, levels or badges, and no unfinished task gets to vanish quietly either. Any task can be asked one question — does this still stand? — and the only answers are keep going, discard it (it never should have been written down, so it goes, and nothing is recorded) or give it up (the debt is frozen where it stands and stays in the ledger for good); anything idle for more than seven days gets asked one at a time. Pressure comes from plain text, from a voice that answers back, and from an account you cannot avoid. You get two things back: the moment a task is destroyed, and the count of clean days that grows by one for every day you owe nothing — there is no check-in button; the only way to raise it is to not be in debt.
 
