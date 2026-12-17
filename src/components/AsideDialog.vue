@@ -28,10 +28,12 @@ onMounted(() => {
 
 const items = computed(() => {
   if (!line) return [];
-  const list = props.tasks.filter((task) => line.ids.includes(task.id));
-  // 台词里的天数说的是停得最久的那件，那就把它摆在第一行
-  if (line.event === "idle") list.sort((a, b) => idleDays(b, props.now) - idleDays(a, props.now));
-  return list.slice(0, SHOWN);
+  const byId = new Map(props.tasks.map((task) => [task.id, task]));
+  // 顺序由 pick() 定：停滞那档把停得最久的摆在第一行，台词里的天数说的就是它
+  return line.ids
+    .map((id) => byId.get(id))
+    .filter((task): task is Task => task !== undefined)
+    .slice(0, SHOWN);
 });
 const hidden = computed(() => Math.max(0, (line?.ids.length ?? 0) - SHOWN));
 

@@ -2,14 +2,24 @@
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import DebtSparkline from "@/components/DebtSparkline.vue";
+import Segmented from "@/components/Segmented.vue";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { currentLocale, setLocale, type AppLocale } from "@/i18n";
 import { setThemeMode } from "@/lib/appearance";
 import { abandonedDebt } from "@/lib/debt";
 import { bestDays, cleanDays, ledger, owedNow } from "@/lib/ledger";
-import { prefs, setDdlCheckTime, setSound, setTone } from "@/lib/prefs";
-import type { Sound } from "@/lib/prefs";
+import {
+  IDLE_THRESHOLDS,
+  prefs,
+  setAsideMode,
+  setDdlCheckTime,
+  setIdleDays,
+  setPressureRepeat,
+  setSound,
+  setTone,
+} from "@/lib/prefs";
+import type { AsideMode, Repeat, Sound } from "@/lib/prefs";
 import type { Tone } from "@/lib/persona";
 import { storePath } from "@/lib/storage";
 import { pendingCount, tasks } from "@/lib/tasks";
@@ -36,23 +46,63 @@ const themes = computed<{ value: ThemeMode; label: string }[]>(() => [
   { value: "dark", label: t("setting.themeDark") },
   { value: "light", label: t("setting.themeLight") },
 ]);
-const activeTheme = computed(() => prefs.value.theme);
+const activeTheme = computed({
+  get: () => prefs.value.theme,
+  set: (value: ThemeMode) => setThemeMode(value),
+});
 
 const tones = computed<{ value: Tone; label: string }[]>(() => [
   { value: "full", label: t("setting.toneFull") },
   { value: "mild", label: t("setting.toneMild") },
   { value: "off", label: t("setting.toneOff") },
 ]);
-const activeTone = computed(() => prefs.value.tone);
+const activeTone = computed({
+  get: () => prefs.value.tone,
+  set: (value: Tone) => setTone(value),
+});
 
 const sounds = computed<{ value: Sound; label: string }[]>(() => [
   { value: "all", label: t("setting.soundAll") },
   { value: "sfx", label: t("setting.soundSfx") },
   { value: "off", label: t("setting.soundOff") },
 ]);
-const activeSound = computed(() => prefs.value.sound);
+const activeSound = computed({
+  get: () => prefs.value.sound,
+  set: (value: Sound) => setSound(value),
+});
 
-const activeLocale = computed(() => currentLocale());
+const activeLocale = computed({
+  get: () => currentLocale(),
+  set: (value: AppLocale) => setLocale(value),
+});
+
+const repeats = computed<{ value: Repeat; label: string }[]>(() => [
+  { value: "day", label: t("setting.repeatDay") },
+  { value: "launch", label: t("setting.repeatLaunch") },
+]);
+const activeRepeat = computed({
+  get: () => prefs.value.pressureRepeat,
+  set: (value: Repeat) => setPressureRepeat(value),
+});
+
+const asides = computed<{ value: AsideMode; label: string }[]>(() => [
+  { value: "both", label: t("setting.asideBoth") },
+  { value: "near", label: t("setting.asideNear") },
+  { value: "idle", label: t("setting.asideIdle") },
+  { value: "off", label: t("setting.asideOff") },
+]);
+const activeAside = computed({
+  get: () => prefs.value.asideMode,
+  set: (value: AsideMode) => setAsideMode(value),
+});
+
+const idleOptions = computed(() =>
+  IDLE_THRESHOLDS.map((n) => ({ value: n, label: t("setting.daysN", { n }) })),
+);
+const activeIdleDays = computed({
+  get: () => prefs.value.idleDays,
+  set: (value: number) => setIdleDays(value),
+});
 const checkTime = computed({
   get: () => prefs.value.ddlCheckTime,
   set: (value: string) => setDdlCheckTime(value),
@@ -134,46 +184,6 @@ const delta7 = computed(() => {
 
         <template v-else-if="tab === 'voice'">
           <section class="flex flex-col gap-2">
-            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.tone") }}</h2>
-            <div class="flex gap-1">
-              <button
-                v-for="item in tones"
-                :key="item.value"
-                type="button"
-                class="h-8 flex-1 cursor-pointer rounded-md text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
-                :class="
-                  activeTone === item.value
-                    ? 'bg-hq-surface-hover text-hq-text shadow-[inset_0_-2px_0_var(--hq-persona)]'
-                    : 'bg-hq-surface text-hq-text-muted hover:text-hq-text'
-                "
-                @click="setTone(item.value)"
-              >{{ item.label }}</button>
-            </div>
-          </section>
-
-          <Separator class="bg-hq-border" />
-
-          <section class="flex flex-col gap-2">
-            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.sound") }}</h2>
-            <div class="flex gap-1">
-              <button
-                v-for="item in sounds"
-                :key="item.value"
-                type="button"
-                class="h-8 flex-1 cursor-pointer rounded-md text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
-                :class="
-                  activeSound === item.value
-                    ? 'bg-hq-surface-hover text-hq-text shadow-[inset_0_-2px_0_var(--hq-accent)]'
-                    : 'bg-hq-surface text-hq-text-muted hover:text-hq-text'
-                "
-                @click="setSound(item.value)"
-              >{{ item.label }}</button>
-            </div>
-          </section>
-
-          <Separator class="bg-hq-border" />
-
-          <section class="flex flex-col gap-2">
             <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.ddlCheck") }}
             </h2>
             <div class="flex items-center gap-1.5">
@@ -194,26 +204,55 @@ const delta7 = computed(() => {
               >{{ checkTime ? t("setting.ddlCheckOff") : t("setting.ddlCheckOn") }}</button>
             </div>
           </section>
+
+          <Separator class="bg-hq-border" />
+
+          <section class="flex flex-col gap-2">
+            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.repeat") }}</h2>
+            <Segmented v-model="activeRepeat" :options="repeats" />
+            <p class="text-[11px] leading-relaxed text-hq-text-muted">{{ t("setting.repeatHint") }}</p>
+          </section>
+
+          <Separator class="bg-hq-border" />
+
+          <section class="flex flex-col gap-2">
+            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.aside") }}</h2>
+            <Segmented v-model="activeAside" :options="asides" dense />
+            <p class="text-[11px] leading-relaxed text-hq-text-muted">{{ t("setting.asideHint") }}</p>
+          </section>
+
+          <template v-if="prefs.asideMode === 'both' || prefs.asideMode === 'idle'">
+            <Separator class="bg-hq-border" />
+
+            <section class="flex flex-col gap-2">
+              <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">
+                {{ t("setting.idleThreshold") }}
+              </h2>
+              <Segmented v-model="activeIdleDays" :options="idleOptions" />
+              <p class="text-[11px] leading-relaxed text-hq-text-muted">{{ t("setting.idleHint") }}</p>
+            </section>
+          </template>
+
+          <Separator class="bg-hq-border" />
+
+          <section class="flex flex-col gap-2">
+            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.tone") }}</h2>
+            <Segmented v-model="activeTone" :options="tones" accent="persona" />
+          </section>
+
+          <Separator class="bg-hq-border" />
+
+          <section class="flex flex-col gap-2">
+            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.sound") }}</h2>
+            <Segmented v-model="activeSound" :options="sounds" />
+          </section>
         </template>
 
         <template v-else>
           <section class="flex flex-col gap-2">
             <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.appearance") }}
             </h2>
-            <div class="flex gap-1">
-              <button
-                v-for="item in themes"
-                :key="item.value"
-                type="button"
-                class="h-8 flex-1 cursor-pointer rounded-md text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
-                :class="
-                  activeTheme === item.value
-                    ? 'bg-hq-surface-hover text-hq-text shadow-[inset_0_-2px_0_var(--hq-accent)]'
-                    : 'bg-hq-surface text-hq-text-muted hover:text-hq-text'
-                "
-                @click="setThemeMode(item.value)"
-              >{{ item.label }}</button>
-            </div>
+            <Segmented v-model="activeTheme" :options="themes" />
           </section>
 
           <Separator class="bg-hq-border" />
@@ -221,20 +260,7 @@ const delta7 = computed(() => {
           <section class="flex flex-col gap-2">
             <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.language") }}
             </h2>
-            <div class="flex gap-1">
-              <button
-                v-for="item in locales"
-                :key="item.value"
-                type="button"
-                class="h-8 flex-1 cursor-pointer rounded-md text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
-                :class="
-                  activeLocale === item.value
-                    ? 'bg-hq-surface-hover text-hq-text shadow-[inset_0_-2px_0_var(--hq-accent)]'
-                    : 'bg-hq-surface text-hq-text-muted hover:text-hq-text'
-                "
-                @click="setLocale(item.value)"
-              >{{ item.label }}</button>
-            </div>
+            <Segmented v-model="activeLocale" :options="locales" />
           </section>
 
           <Separator class="bg-hq-border" />
