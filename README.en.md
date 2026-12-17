@@ -29,17 +29,13 @@ It never cheers you on. There are no points, levels or badges, and no unfinished
 | --- | --- | --- |
 | <img src="docs/screenshots/list.png" width="270" alt="Task list: four deadline tones, idle days, settle button"> | <img src="docs/screenshots/pressure.png" width="270" alt="Overdue warning: days owed, tasks late, longest overdue, worst ratio"> | <img src="docs/screenshots/settle.png" width="270" alt="Settle: the ⋯ at the end of a row asks the question — keep going, discard or give up"> |
 
-| Completion | Settled |
-| --- | --- |
-| <img src="docs/screenshots/clear.png" width="270" alt="Completion: CLEAR and N days paid off, with the list area covered by a flat scrim"> | <img src="docs/screenshots/settled.png" width="270" alt="Settled: clearing the last open overdue task turns the banner into an accent SETTLED"> |
-
-| Ledger | Nothing owed | Her aside |
+| Completion | Settled | Her aside |
 | --- | --- | --- |
-| <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, given-up totals and clean days"> | <img src="docs/screenshots/clean.png" width="270" alt="Nothing owed: the ledger shows days clean and the best run"> | <img src="docs/screenshots/aside.png" width="270" alt="Her aside: with nothing owed, a small dialog with her line, the tasks involved and a dismiss button"> |
+| <img src="docs/screenshots/clear.png" width="270" alt="Completion: CLEAR and N days paid off, with the list area covered by a flat scrim"> | <img src="docs/screenshots/settled.png" width="270" alt="Settled: clearing the last open overdue task turns the banner into an accent SETTLED"> | <img src="docs/screenshots/aside.png" width="270" alt="Her aside: with nothing owed, a small dialog with her line, the tasks involved and a dismiss button"> |
 
-| Reminder settings |
-| --- |
-| <img src="docs/screenshots/remind.png" width="270" alt="Reminder settings: the switch, the hour of the day, the tone, the sound"> |
+| Ledger | Nothing owed | Reminder settings |
+| --- | --- | --- |
+| <img src="docs/screenshots/ledger.png" width="270" alt="Ledger: current debt, seven-day change, debt curve, given-up totals and clean days"> | <img src="docs/screenshots/clean.png" width="270" alt="Nothing owed: the ledger shows days clean and the best run"> | <img src="docs/screenshots/remind.png" width="270" alt="Reminder settings: the switch, the hour of the day, the tone, the sound"> |
 
 ## Design tenets
 

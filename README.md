@@ -28,18 +28,13 @@ Horiquest 由此而生：**一个拥有个人性格的 todo 任务 HUD 管理器
 | --- | --- | --- |
 | <img src="docs/screenshots/list.png" width="270" alt="任务列表：DDL 四档、停滞天数、底部结算按钮"> | <img src="docs/screenshots/pressure.png" width="270" alt="逾期提醒：欠下天数、逾期项数、最长逾期、最高拖延倍数"> | <img src="docs/screenshots/settle.png" width="270" alt="结算：行尾的 ⋯ 打开质询，继续 / 作废 / 放弃"> |
 
-| 完成 | 结清 |
-| --- | --- |
-| <img src="docs/screenshots/clear.png" width="270" alt="完成：CLEAR 与欠账 −N 天，列表区被底色遮罩盖住"> | <img src="docs/screenshots/settled.png" width="270" alt="结清：清掉最后一笔未结清逾期，横幅换成强调色的结清"> |
-
-| 总账 | 无欠账 | 人格插话 |
+| 完成 | 结清 | 人格插话 |
 | --- | --- | --- |
-| <img src="docs/screenshots/ledger.png" width="270" alt="总账：当前欠账、近 7 天增减、欠账曲线、累计放弃与连续无欠账天数"> | <img src="docs/screenshots/clean.png" width="270" alt="无欠账：总账显示连续无欠账天数与最高纪录"> | <img src="docs/screenshots/aside.png" width="270" alt="人格插话：没有欠账时弹的小对话框，台词、涉及的任务与「知道了」"> |
+| <img src="docs/screenshots/clear.png" width="270" alt="完成：CLEAR 与欠账 −N 天，列表区被底色遮罩盖住"> | <img src="docs/screenshots/settled.png" width="270" alt="结清：清掉最后一笔未结清逾期，横幅换成强调色的结清"> | <img src="docs/screenshots/aside.png" width="270" alt="人格插话：没有欠账时弹的小对话框，台词、涉及的任务与「知道了」"> |
 
-| 提醒设置 |
-| --- |
-| <img src="docs/screenshots/remind.png" width="270" alt="提醒设置：提醒开关、每天几点、语气、声音"> |
-
+| 总账 | 无欠账 | 提醒设置 |
+| --- | --- | --- |
+| <img src="docs/screenshots/ledger.png" width="270" alt="总账：当前欠账、近 7 天增减、欠账曲线、累计放弃与连续无欠账天数"> | <img src="docs/screenshots/clean.png" width="270" alt="无欠账：总账显示连续无欠账天数与最高纪录"> | <img src="docs/screenshots/remind.png" width="270" alt="提醒设置：提醒开关、每天几点、语气、声音"> |
 
 ## 设计信条
 
