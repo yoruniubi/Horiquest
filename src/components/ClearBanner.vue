@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { prefs } from "@/lib/prefs";
 import { playDone } from "@/lib/sfx";
-import { rotate } from "@/lib/taunt";
+import { rewardFace, rotate } from "@/lib/taunt";
 import { useI18n } from "vue-i18n";
-import TauntGlyph from "./TauntGlyph.vue";
+import FaceGlyph from "./FaceGlyph.vue";
 
 const props = defineProps<{ count: number; paid: number; settled?: boolean; frozen?: number }>();
 const emit = defineEmits<{ done: [] }>();
@@ -12,6 +12,8 @@ const emit = defineEmits<{ done: [] }>();
 const { t } = useI18n();
 
 const visible = ref(false);
+// 完成后的那张脸跟着语气走；闭嘴就没有脸
+const face = computed(() => rewardFace(prefs.value.tone));
 const line = ref("");
 const life = ref(700);
 // 横幅 700ms 就闪完了，那句话要留够能读完的时间
@@ -57,6 +59,7 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
       :class="settled && 'hq-settled'"
       :style="{ '--hq-ms': settled ? '950ms' : '700ms' }"
     >
+      <FaceGlyph v-if="settled && face" :name="face" class="hq-clear relative size-5" />
       <span
         class="font-mono font-medium text-hq-accent"
         :class="settled ? 'text-2xl' : 'text-xl'"
@@ -73,7 +76,7 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
       class="hq-taunt relative flex max-w-66 items-start gap-2 text-left"
       :style="{ '--hq-line-ms': `${LINE_MS}ms` }"
     >
-      <TauntGlyph />
+      <FaceGlyph v-if="face" :name="face" class="mt-px" />
       <span class="text-[12px] leading-[1.45] text-hq-text">{{ line }}</span>
     </span>
   </div>

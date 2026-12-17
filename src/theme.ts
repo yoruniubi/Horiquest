@@ -21,6 +21,10 @@ const dark: Palette = {
   warning: "#d2a263",
   danger: "#cf5b52",
 
+  // 人格识别色：只跟角色走，不替代灰蓝、也不跟暗红抢
+  pink: "#e9a0c5",
+  "pink-soft": "#cfa9bd",
+
   text: "#d9dee3",
   "text-muted": "#8b939a",
   "text-dim": "#4e565e",
@@ -43,6 +47,9 @@ const light: Palette = {
 
   warning: "#9a6a24",
   danger: "#b5342b",
+
+  pink: "#c4789f",
+  "pink-soft": "#b08a9c",
 
   text: "#16181a",
   "text-muted": "#5c6268",

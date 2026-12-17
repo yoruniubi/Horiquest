@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ClearBanner from "@/components/ClearBanner.vue";
 import CreateTaskDialog from "@/components/CreateTaskDialog.vue";
+import FaceGlyph from "@/components/FaceGlyph.vue";
 import ParticleBurst from "@/components/ParticleBurst.vue";
 import PressurePanel from "@/components/PressurePanel.vue";
 import SettlePanel from "@/components/SettlePanel.vue";
@@ -12,13 +13,16 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { now, tick } from "@/lib/clock";
 import { pulseTask, pulseTaskId } from "@/lib/highlight";
 import { openOwed, owedNow, recordToday } from "@/lib/ledger";
+import { prefs } from "@/lib/prefs";
 import { closePressure, pressureOpen } from "@/lib/pressure";
 import { closeSettle, openSettle, openWorstSettle, settleId, staleTasks } from "@/lib/settle";
 import { addTask, completeTask, dateInputToDueAt, daysUntil, openTasks } from "@/lib/tasks";
+import { rewardFace } from "@/lib/taunt";
 
 const { t } = useI18n();
 
 const createOpen = ref(false);
+const face = computed(() => rewardFace(prefs.value.tone));
 const pressureTasks = computed(() => openTasks.value);
 
 const highlightId = ref("");
@@ -102,6 +106,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative flex min-h-0 flex-1 flex-col">
     <div v-if="isEmpty" class="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 px-6">
+      <FaceGlyph v-if="face" :name="face" class="mb-0.5 size-6" />
       <span class="hq-empty-title font-medium text-lg text-hq-accent">{{ t("hud.emptyTitle") }}</span>
       <p class="text-xs text-hq-text-muted">{{ t("hud.emptyDesc") }}</p>
     </div>

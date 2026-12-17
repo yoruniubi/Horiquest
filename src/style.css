@@ -150,6 +150,10 @@
   --color-hq-text: var(--hq-text);
   --color-hq-text-muted: var(--hq-text-muted);
   --color-hq-text-dim: var(--hq-text-dim);
+  --color-hq-pink: var(--hq-pink);
+  --color-hq-pink-soft: var(--hq-pink-soft);
+  /* 当前人格的识别色：app 外壳上按语气注入，闭嘴时不给值 */
+  --color-hq-persona: var(--hq-persona);
 
   --radius-btn: var(--hq-radius-button);
   --radius-sm: calc(var(--radius) - 1px);

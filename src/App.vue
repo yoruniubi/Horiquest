@@ -5,6 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import { listen } from "@tauri-apps/api/event";
 import { ChevronDown, ChevronLeft, Minus, Settings, X } from "@lucide/vue";
 import ExitDialog from "@/components/ExitDialog.vue";
+import FaceGlyph from "@/components/FaceGlyph.vue";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { recordToday } from "@/lib/ledger";
@@ -12,6 +13,7 @@ import { prefs, setCollapsed } from "@/lib/prefs";
 import { closePressure, runDailyCheck, showPressure } from "@/lib/pressure";
 import { closeSettle } from "@/lib/settle";
 import { pendingCount } from "@/lib/tasks";
+import { faceOf } from "@/lib/taunt";
 import {
   anchor,
   applyCollapsed,
@@ -37,6 +39,12 @@ const chevron = computed(() => {
   if (!vertical.value) return "rotate-180";
   return anchor.value === "left" ? "-rotate-90" : "rotate-90";
 });
+
+// 粉只跟人格走：大姐姐那套压低饱和度；闭嘴时不给值，整页就不该有粉色
+const persona = computed(() => faceOf(prefs.value.tone, "d1"));
+const personaColor = computed(() =>
+  prefs.value.tone === "mild" ? "var(--hq-pink-soft)" : "var(--hq-pink)",
+);
 
 const tick = ref(0);
 const pending = computed(() => {
@@ -81,6 +89,7 @@ onMounted(async () => {
   <TooltipProvider :delay-duration="300">
     <div
       class="hq-shell group/shell relative flex h-full flex-col overflow-hidden border transition-[background-color,border-color] duration-160 ease-out"
+      :style="{ '--hq-persona': personaColor }"
       :class="
         collapsed
           ? 'border-transparent bg-hq-bg/25 hover:border-hq-border/70 hover:bg-hq-bg/80'
@@ -113,6 +122,8 @@ onMounted(async () => {
         >
           {{ t("app.name") }}
         </span>
+
+        <FaceGlyph v-if="persona" :name="persona" :class="vertical ? 'my-1' : 'ml-1.5'" />
 
         <span v-if="isSetting" class="flex-1" />
 

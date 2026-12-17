@@ -6,9 +6,9 @@ import { summarizeDebt } from "@/lib/debt";
 import { prefs } from "@/lib/prefs";
 import { closePressure } from "@/lib/pressure";
 import { playOverdue } from "@/lib/sfx";
-import { rotate, tierOf } from "@/lib/taunt";
+import { faceOf, rotate, tierOf, type Face } from "@/lib/taunt";
 import type { Task } from "@/lib/tasks";
-import TauntGlyph from "./TauntGlyph.vue";
+import FaceGlyph from "./FaceGlyph.vue";
 
 const props = defineProps<{
   tasks: Task[];
@@ -38,6 +38,7 @@ const stats = computed(() => [
 ]);
 
 const taunt = ref("");
+const face = ref<Face>("smug");
 
 onMounted(() => {
   const tone = prefs.value.tone;
@@ -46,6 +47,7 @@ onMounted(() => {
   const tier = tierOf(days);
   const lines = t(`taunt.${tone}.${tier}`, { n: days }).split("§");
   taunt.value = rotate(`${tone}:${tier}`, lines);
+  face.value = faceOf(tone, tier) ?? "smug";
   playOverdue();
 });
 
@@ -62,7 +64,7 @@ function goStart() {
     class="absolute inset-0 z-30 flex flex-col justify-center gap-3 border-t border-hq-danger/30 bg-hq-bg/95 px-3"
   >
     <div v-if="taunt" class="flex items-start gap-2">
-      <TauntGlyph />
+      <FaceGlyph :name="face" class="mt-px" />
       <p class="text-[13px] leading-[1.4] text-hq-text">{{ taunt }}</p>
     </div>
     <div

@@ -143,7 +143,7 @@ const delta7 = computed(() => {
                 class="h-8 flex-1 cursor-pointer rounded-md text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
                 :class="
                   activeTone === item.value
-                    ? 'bg-hq-surface-hover text-hq-text shadow-[inset_0_-2px_0_var(--hq-accent)]'
+                    ? 'bg-hq-surface-hover text-hq-text shadow-[inset_0_-2px_0_var(--hq-persona)]'
                     : 'bg-hq-surface text-hq-text-muted hover:text-hq-text'
                 "
                 @click="setTone(item.value)"
