@@ -122,8 +122,6 @@ npm run dev
 npm run tauri build
 ```
 
-发布由 CI 完成：推送 `v*.*.*` 标签会触发 `.github/workflows/release.yml`，构建 Windows（msi + nsis）、macOS（通用 dmg）、Linux（deb + AppImage）并挂到草稿 Release。手动 `workflow_dispatch` 只构建不发布。
-
 ## 开源许可
 
 MIT 协议

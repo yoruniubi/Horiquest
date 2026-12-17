@@ -122,8 +122,6 @@ Build:
 npm run tauri build
 ```
 
-Releases are built on CI: pushing a `v*.*.*` tag runs `.github/workflows/release.yml`, which builds Windows (msi + nsis), macOS (universal dmg) and Linux (deb + AppImage) and attaches them to a draft release. `workflow_dispatch` builds the same set without touching releases.
-
 ## License
 
 MIT
