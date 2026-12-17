@@ -9,17 +9,8 @@ import { currentLocale, setLocale, type AppLocale } from "@/i18n";
 import { setThemeMode } from "@/lib/appearance";
 import { abandonedDebt } from "@/lib/debt";
 import { bestDays, cleanDays, ledger, owedNow } from "@/lib/ledger";
-import {
-  IDLE_THRESHOLDS,
-  prefs,
-  setAsideMode,
-  setDdlCheckTime,
-  setIdleDays,
-  setPressureRepeat,
-  setSound,
-  setTone,
-} from "@/lib/prefs";
-import type { AsideMode, Repeat, Sound } from "@/lib/prefs";
+import { prefs, setDdlCheckTime, setRemind, setSound, setTone } from "@/lib/prefs";
+import type { Sound } from "@/lib/prefs";
 import type { Tone } from "@/lib/persona";
 import { storePath } from "@/lib/storage";
 import { pendingCount, tasks } from "@/lib/tasks";
@@ -76,33 +67,15 @@ const activeLocale = computed({
   set: (value: AppLocale) => setLocale(value),
 });
 
-const repeats = computed<{ value: Repeat; label: string }[]>(() => [
-  { value: "day", label: t("setting.repeatDay") },
-  { value: "launch", label: t("setting.repeatLaunch") },
+const remindOptions = computed<{ value: "on" | "off"; label: string }[]>(() => [
+  { value: "on", label: t("setting.remindOn") },
+  { value: "off", label: t("setting.remindOff") },
 ]);
-const activeRepeat = computed({
-  get: () => prefs.value.pressureRepeat,
-  set: (value: Repeat) => setPressureRepeat(value),
+const activeRemind = computed({
+  get: () => (prefs.value.remind ? "on" : "off"),
+  set: (value: "on" | "off") => setRemind(value === "on"),
 });
 
-const asides = computed<{ value: AsideMode; label: string }[]>(() => [
-  { value: "both", label: t("setting.asideBoth") },
-  { value: "near", label: t("setting.asideNear") },
-  { value: "idle", label: t("setting.asideIdle") },
-  { value: "off", label: t("setting.asideOff") },
-]);
-const activeAside = computed({
-  get: () => prefs.value.asideMode,
-  set: (value: AsideMode) => setAsideMode(value),
-});
-
-const idleOptions = computed(() =>
-  IDLE_THRESHOLDS.map((n) => ({ value: n, label: t("setting.daysN", { n }) })),
-);
-const activeIdleDays = computed({
-  get: () => prefs.value.idleDays,
-  set: (value: number) => setIdleDays(value),
-});
 const checkTime = computed({
   get: () => prefs.value.ddlCheckTime,
   set: (value: string) => setDdlCheckTime(value),
@@ -184,60 +157,26 @@ const delta7 = computed(() => {
 
         <template v-else-if="tab === 'voice'">
           <section class="flex flex-col gap-2">
-            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.ddlCheck") }}
-            </h2>
-            <div class="flex items-center gap-1.5">
-              <input
-                v-model="checkTime"
-                type="time"
-                class="h-8 flex-1 rounded-btn border border-hq-border bg-hq-surface px-2 text-[13px] tabular-nums text-hq-text focus:border-hq-accent focus:outline-none"
-              />
-              <button
-                type="button"
-                class="h-8 cursor-pointer rounded-btn border px-2.5 text-[13px] transition-colors duration-120 ease-out active:scale-[0.98]"
-                :class="
-                  checkTime
-                    ? 'border-hq-border text-hq-text-muted hover:border-hq-border-hover hover:text-hq-text'
-                    : 'border-hq-accent/70 bg-hq-accent/10 text-hq-accent'
-                "
-                @click="checkTime = checkTime ? '' : '22:00'"
-              >{{ checkTime ? t("setting.ddlCheckOff") : t("setting.ddlCheckOn") }}</button>
-            </div>
+            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.remind") }}</h2>
+            <Segmented v-model="activeRemind" :options="remindOptions" />
+            <template v-if="prefs.remind">
+              <label class="flex items-center gap-2 text-[13px] text-hq-text-muted">
+                <span class="flex-none">{{ t("setting.remindTime") }}</span>
+                <input
+                  v-model="checkTime"
+                  type="time"
+                  class="h-8 min-w-0 flex-1 rounded-btn border border-hq-border bg-hq-surface px-2 text-[13px] tabular-nums text-hq-text focus:border-hq-accent focus:outline-none"
+                />
+              </label>
+              <p class="text-[11px] leading-relaxed text-hq-text-muted">{{ t("setting.remindHint") }}</p>
+            </template>
           </section>
-
-          <Separator class="bg-hq-border" />
-
-          <section class="flex flex-col gap-2">
-            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.repeat") }}</h2>
-            <Segmented v-model="activeRepeat" :options="repeats" />
-            <p class="text-[11px] leading-relaxed text-hq-text-muted">{{ t("setting.repeatHint") }}</p>
-          </section>
-
-          <Separator class="bg-hq-border" />
-
-          <section class="flex flex-col gap-2">
-            <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.aside") }}</h2>
-            <Segmented v-model="activeAside" :options="asides" dense />
-            <p class="text-[11px] leading-relaxed text-hq-text-muted">{{ t("setting.asideHint") }}</p>
-          </section>
-
-          <template v-if="prefs.asideMode === 'both' || prefs.asideMode === 'idle'">
-            <Separator class="bg-hq-border" />
-
-            <section class="flex flex-col gap-2">
-              <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">
-                {{ t("setting.idleThreshold") }}
-              </h2>
-              <Segmented v-model="activeIdleDays" :options="idleOptions" />
-              <p class="text-[11px] leading-relaxed text-hq-text-muted">{{ t("setting.idleHint") }}</p>
-            </section>
-          </template>
 
           <Separator class="bg-hq-border" />
 
           <section class="flex flex-col gap-2">
             <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.tone") }}</h2>
-            <Segmented v-model="activeTone" :options="tones" accent="persona" />
+            <Segmented v-model="activeTone" :options="tones" />
           </section>
 
           <Separator class="bg-hq-border" />

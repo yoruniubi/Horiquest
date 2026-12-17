@@ -11,18 +11,17 @@ const STORE_KEY = "horiquest:pressure:v1";
 export const pressureOpen = ref(false);
 
 export function showPressure() {
+  if (!prefs.value.remind) return;
   // 折叠着就是不想被打扰：此时不弹，展开时也不补弹
   if (prefs.value.collapsed) return;
   // 结算面板已经开着，别再盖一层
   if (settleId.value) return;
   // 只有真的欠着才弹：还有几天才到期的，不算债
   if (summarizeDebt(openTasks.value).overdueCount === 0) return;
-  // 「一天一次」时点过「知道了」再重开也不再弹；「每次打开」就不记账
-  if (prefs.value.pressureRepeat === "day") {
-    const today = todayKey();
-    if (getItem(STORE_KEY) === today) return;
-    setItem(STORE_KEY, today);
-  }
+  // 一天只拦一次，点过「知道了」再重开应用也不再弹
+  const today = todayKey();
+  if (getItem(STORE_KEY) === today) return;
+  setItem(STORE_KEY, today);
   pressureOpen.value = true;
 }
 
@@ -31,8 +30,8 @@ export function closePressure() {
 }
 
 export function runDailyCheck() {
-  const { ddlCheckTime, lastCheckDate } = prefs.value;
-  if (!ddlCheckTime) return;
+  const { remind, ddlCheckTime, lastCheckDate } = prefs.value;
+  if (!remind || !ddlCheckTime) return;
   if (!isCheckTimeReached(ddlCheckTime, Date.now())) return;
   const today = todayKey();
   if (lastCheckDate === today) return;
