@@ -6,7 +6,7 @@ import { summarizeDebt } from "@/lib/debt";
 import { prefs } from "@/lib/prefs";
 import { closePressure } from "@/lib/pressure";
 import { playOverdue } from "@/lib/sfx";
-import { faceOf, rotate, tierOf, type Face } from "@/lib/taunt";
+import { faceOf, lineKey, rotate, tierOf, type Face } from "@/lib/persona";
 import type { Task } from "@/lib/tasks";
 import FaceGlyph from "./FaceGlyph.vue";
 
@@ -45,8 +45,9 @@ onMounted(() => {
   if (tone === "off" || debt.value.overdueCount === 0) return;
   const days = debt.value.worstDays;
   const tier = tierOf(days);
-  const lines = t(`taunt.${tone}.${tier}`, { n: days }).split("§");
-  taunt.value = rotate(`${tone}:${tier}`, lines);
+  const key = lineKey(tone, "overdue", tier);
+  if (!key) return;
+  taunt.value = rotate(`${tone}:overdue:${tier}`, t(key, { n: days }).split("§"));
   face.value = faceOf(tone, tier) ?? "smug";
   playOverdue();
 });

@@ -1,18 +1,5 @@
 import { prefs } from "./prefs";
-import { rotate, type Tone } from "./taunt";
-
-type Cue = "overdue" | "done";
-
-const VOICES: Record<Exclude<Tone, "off">, Record<Cue, string[]>> = {
-  full: {
-    overdue: ["full-overdue-1", "full-overdue-2"],
-    done: ["full-done-1", "full-done-2"],
-  },
-  mild: {
-    overdue: ["mild-overdue-1", "mild-overdue-2"],
-    done: ["mild-done-1", "mild-done-2"],
-  },
-};
+import { rotate, voiceOf, type Cue, type Tone } from "./persona";
 
 const base = import.meta.env.BASE_URL;
 const SFX_GAIN = 0.45;
@@ -38,17 +25,24 @@ function start(el: HTMLAudioElement, gain: number) {
   void el.play().catch(() => {});
 }
 
-function say(tone: Tone, cue: Cue) {
-  if (tone === "off") return;
-  const id = rotate(`voice:${tone}:${cue}`, VOICES[tone][cue]);
+function say(tone: Tone, cue: Cue): HTMLAudioElement | undefined {
+  const lines = voiceOf(tone, cue);
+  if (!lines) return;
+  const id = rotate(`voice:${tone}:${cue}`, lines);
   voice?.pause();
   voice = load(`${base}audios/${id}.mp3`);
   start(voice, 1);
+  return voice;
 }
 
 export function playOverdue() {
   if (prefs.value.sound !== "all") return;
   say(prefs.value.tone, "overdue");
+}
+
+export function playAside(cue: "near" | "idle") {
+  if (prefs.value.sound !== "all") return;
+  return say(prefs.value.tone, cue);
 }
 
 export function playDone(settled: boolean) {

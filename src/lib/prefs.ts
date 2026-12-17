@@ -1,6 +1,6 @@
 import { ref, watch } from "vue";
 import type { ThemeMode } from "../theme";
-import type { Tone } from "./taunt";
+import type { Tone } from "./persona";
 
 export type Sound = "all" | "sfx" | "off";
 import { getItem, setItem } from "./storage";

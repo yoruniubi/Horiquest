@@ -10,7 +10,7 @@ import { abandonedDebt } from "@/lib/debt";
 import { bestDays, cleanDays, ledger, owedNow } from "@/lib/ledger";
 import { prefs, setDdlCheckTime, setSound, setTone } from "@/lib/prefs";
 import type { Sound } from "@/lib/prefs";
-import type { Tone } from "@/lib/taunt";
+import type { Tone } from "@/lib/persona";
 import { storePath } from "@/lib/storage";
 import { pendingCount, tasks } from "@/lib/tasks";
 import type { ThemeMode } from "@/theme";

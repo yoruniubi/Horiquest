@@ -49,22 +49,30 @@ export default {
   },
 
   // lines are separated by § — vue-i18n condenses newlines, and | is plural syntax
-  taunt: {
-    full: {
-      d1: "One day late and already panicking? Zako~§Ehh~ something due yesterday is still here? So weak~§Ehehe, playing dead on day one? Typical zako old man~§Can't even hold one day, zako onii-chan~§Such a small thing and you still owe it. Poor thing~§Oh? Still untouched? Zako~",
-      d3: "Just keep owing it. You were never going to pay.§Ehh~ {n} days. You sounded so confident back then, didn't you?§Ha~ can't finish it in this much time? Zako after all~§Another day, zako onii-chan. Ehehe, this is fun~§Pretending not to see it? It is right there, you know.§Poor thing~ {n} days late and acting like it does not exist~",
-      d7: "A week now. Saving it for New Year?§Are you going to enshrine that IOU? Ehehe~§Over a week, zako. Keep going and it will take your name~§Ehh~ {n} days. Still struggling, zako old man?§So weak~ you have not even touched it, have you?§How many more days are you planning to owe, zako-chan?",
-      d14: "{n} days. Saving it for the next life, zako?§Ehehe, owing that much and still sleeping fine. Impressive, zako~§Shall I... change the deadline to “next life”?§{n} days — enough to raise a plant and kill it, zako~§This is not procrastination anymore, it is a collection, zako~§It is practically part of the family now.",
-      reverse: "Hmph... so you actually did it. Must be luck, zako~§D-don't think that earns you praise, zako~§It's done, so... it is not like I was worried~§Oh... you really finished it. Even a zako tries sometimes~§Debt paid... don't keep me waiting this long again~",
+  persona: {
+    mesugaki: {
+      overdue: {
+        d1: "One day late and already panicking? Zako~§Ehh~ something due yesterday is still here? So weak~§Ehehe, playing dead on day one? Typical zako old man~§Can't even hold one day, zako onii-chan~§Such a small thing and you still owe it. Poor thing~§Oh? Still untouched? Zako~",
+        d3: "Just keep owing it. You were never going to pay.§Ehh~ {n} days. You sounded so confident back then, didn't you?§Ha~ can't finish it in this much time? Zako after all~§Another day, zako onii-chan. Ehehe, this is fun~§Pretending not to see it? It is right there, you know.§Poor thing~ {n} days late and acting like it does not exist~",
+        d7: "A week now. Saving it for New Year?§Are you going to enshrine that IOU? Ehehe~§Over a week, zako. Keep going and it will take your name~§Ehh~ {n} days. Still struggling, zako old man?§So weak~ you have not even touched it, have you?§How many more days are you planning to owe, zako-chan?",
+        d14: "{n} days. Saving it for the next life, zako?§Ehehe, owing that much and still sleeping fine. Impressive, zako~§Shall I... change the deadline to “next life”?§{n} days — enough to raise a plant and kill it, zako~§This is not procrastination anymore, it is a collection, zako~§It is practically part of the family now.",
+      },
       done: "Oh, on time. ...Fine, I guess, zako~§Quick this time, huh. Ehehe~§Done? Next one, don't get smug~§Hm, that is how it should go, zako~§On time and expecting praise? Not giving any~",
+      doneDebt: "Hmph... so you actually did it. Must be luck, zako~§D-don't think that earns you praise, zako~§It's done, so... it is not like I was worried~§Oh... you really finished it. Even a zako tries sometimes~§Debt paid... don't keep me waiting this long again~",
+      near: "Due today. Don't tell me you forgot again later.§The deadline is today, zako. How late were you planning to start?§{n} due today, and not one of them touched~§Due today. Start now and I might still call it a pass.§Don't pretend you can't see it. Today is the line.",
+      idle: "That thing has been lying there {n} days. Can you not see it, or do you not want to?§{n} days untouched. Waiting for it to finish itself, zako?§{n} days now. Want me to do it for you~?§You have not touched it in {n} days. Get moving, don't make me keep watching.§It is growing dust over there, zako~",
     },
-    mild: {
-      d1: "Something was due yesterday and it is still here. No rush, let's look at it together.§Another day went by. Want to open it now?§Yesterday's item is still waiting. I'll sit with you, okay?",
-      d3: "This one is {n} days late. Want me to help you break it into small steps?§Still willing to do it? It is okay to say no.§{n} days. How about five minutes on it?",
-      d7: "This has been waiting {n} days. Maybe it no longer matters?§Over a week. Want to decide again — do it, or discard it?§{n} days and you have not touched it. Is it hard to start?",
-      d14: "This one is {n} days late. Did you forget, or have you been avoiding it?§{n} days. Leaving it will not make it lighter. Let's close it out together.§It has been weighing on you this long. Want to deal with it now?",
-      reverse: "It is done. Good job.§That was hard. Debt is paid, take a rest.§Paid off. Slowly does it, you did well.",
+    oneesan: {
+      overdue: {
+        d1: "Something was due yesterday and it is still here. No rush, let's look at it together.§Another day went by. Want to open it now?§Yesterday's item is still waiting. I'll sit with you, okay?",
+        d3: "This one is {n} days late. Want me to help you break it into small steps?§Still willing to do it? It is okay to say no.§{n} days. How about five minutes on it?",
+        d7: "This has been waiting {n} days. Maybe it no longer matters?§Over a week. Want to decide again — do it, or discard it?§{n} days and you have not touched it. Is it hard to start?",
+        d14: "This one is {n} days late. Did you forget, or have you been avoiding it?§{n} days. Leaving it will not make it lighter. Let's close it out together.§It has been weighing on you this long. Want to deal with it now?",
+      },
       done: "Done. Good.§On time. Nice work.§There. That is all it took.",
+      doneDebt: "It is done. Good job.§That was hard. Debt is paid, take a rest.§Paid off. Slowly does it, you did well.",
+      near: "The one due today — set aside some time for it.§Today is the deadline. Shall we start with a small piece?§{n} to wrap up today. Pick just one first.§Due today. Try not to leave it too late.",
+      idle: "That one has been sitting {n} days. Not sure where to start?§{n} days untouched. How about the smallest possible step?§{n} days. Is something blocking you?",
     },
   },
 
@@ -83,6 +91,7 @@ export default {
     factor: "{n}× over",
     idleDays: "idle {n}d",
     moreOverdue: "{n} more overdue, not listed.",
+    moreItems: "{n} more, not listed.",
   },
 
   settle: {

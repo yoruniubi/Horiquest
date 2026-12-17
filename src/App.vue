@@ -8,12 +8,14 @@ import ExitDialog from "@/components/ExitDialog.vue";
 import FaceGlyph from "@/components/FaceGlyph.vue";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { checkAside, closeAside } from "@/lib/aside";
+import { now } from "@/lib/clock";
 import { recordToday } from "@/lib/ledger";
-import { prefs, setCollapsed } from "@/lib/prefs";
+import { prefs, setCollapsed, todayKey } from "@/lib/prefs";
 import { closePressure, runDailyCheck, showPressure } from "@/lib/pressure";
 import { closeSettle } from "@/lib/settle";
 import { pendingCount } from "@/lib/tasks";
-import { faceOf } from "@/lib/taunt";
+import { faceOf } from "@/lib/persona";
 import {
   anchor,
   applyCollapsed,
@@ -64,6 +66,7 @@ function minimize() {
 watch(collapsed, (value) => {
   void applyCollapsed(value);
   if (value) {
+    closeAside();
     closePressure();
     closeSettle();
   }
@@ -77,6 +80,12 @@ onMounted(async () => {
   recordToday();
   showPressure();
   runDailyCheck();
+  checkAside();
+  // 跨过午夜后，今天截止与停滞天数都会变，重新看要不要开口
+  watch(
+    () => todayKey(now.value),
+    () => checkAside(),
+  );
   setInterval(() => {
     recordToday();
     tick.value += 1;

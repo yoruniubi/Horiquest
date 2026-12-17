@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import AsideDialog from "@/components/AsideDialog.vue";
 import ClearBanner from "@/components/ClearBanner.vue";
 import CreateTaskDialog from "@/components/CreateTaskDialog.vue";
 import FaceGlyph from "@/components/FaceGlyph.vue";
@@ -10,6 +11,7 @@ import SettlePanel from "@/components/SettlePanel.vue";
 import TaskRow from "@/components/TaskRow.vue";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { asideOpen } from "@/lib/aside";
 import { now, tick } from "@/lib/clock";
 import { pulseTask, pulseTaskId } from "@/lib/highlight";
 import { openOwed, owedNow, recordToday } from "@/lib/ledger";
@@ -17,7 +19,7 @@ import { prefs } from "@/lib/prefs";
 import { closePressure, pressureOpen } from "@/lib/pressure";
 import { closeSettle, openSettle, openWorstSettle, settleId, staleTasks } from "@/lib/settle";
 import { addTask, completeTask, dateInputToDueAt, daysUntil, openTasks } from "@/lib/tasks";
-import { rewardFace } from "@/lib/taunt";
+import { rewardFace } from "@/lib/persona";
 
 const { t } = useI18n();
 
@@ -160,6 +162,10 @@ onBeforeUnmount(() => {
       :strong="settled"
       @done="onBurstDone"
     />
+
+    <Transition name="hq-pressure">
+      <AsideDialog v-if="asideOpen" :tasks="pressureTasks" :now="now" />
+    </Transition>
 
     <Transition name="hq-pressure">
       <PressurePanel

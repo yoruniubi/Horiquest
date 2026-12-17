@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { prefs } from "@/lib/prefs";
 import { playDone } from "@/lib/sfx";
-import { rewardFace, rotate } from "@/lib/taunt";
+import { lineKey, rewardFace, rotate } from "@/lib/persona";
 import { useI18n } from "vue-i18n";
 import FaceGlyph from "./FaceGlyph.vue";
 
@@ -28,9 +28,9 @@ watch(
     if (count <= 0) return;
     visible.value = true;
     const tone = prefs.value.tone;
-    const key = props.paid > 0 ? "reverse" : "done";
-    line.value =
-      tone === "off" ? "" : rotate(key, t(`taunt.${tone}.${key}`).split("§"));
+    const event = props.paid > 0 ? "doneDebt" : "done";
+    const key = lineKey(tone, event);
+    line.value = key ? rotate(`${tone}:${event}`, t(key).split("§")) : "";
     playDone(Boolean(props.settled));
     life.value = line.value ? LINE_MS + LINE_DELAY : props.settled ? 950 : 700;
     clearTimeout(hideTimer);

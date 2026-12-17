@@ -680,6 +680,10 @@
           <dt>粉只跟人格</dt>
           <dd>灰蓝管任务状态，暗红管逾期，粉只标「角色在场」：标题栏那张脸、台词前的小表情、设置里选中的语气。选「闭嘴」，整页就没有粉色。</dd>
         </div>
+        <div class="tenet">
+          <dt>人格不是皮肤</dt>
+          <dd>雌小鬼和大姐姐不是同一句话换语气：一个挑衅、激将，一个问一句「卡住了吗」。同一件事，两套督促方式，连什么时候开口都不一样。</dd>
+        </div>
       </dl>
     </div>
   </section>
@@ -692,7 +696,7 @@
         <span class="note">点一下试听 · 默认关</span>
       </div>
       <p>
-        台词之外还有一句人声：逾期时开口一次，点「完成」时开口一次，音色随语气切换。默认关闭，设置里三档——音效 + 语音、仅音效、关。
+        台词之外还有一句人声：逾期时一句，点「完成」时一句，有任务今天截止、有任务停滞 ≥3 天时各一句，音色随语气切换。默认关闭，设置里三档——音效 + 语音、仅音效、关。
       </p>
       <div class="voices">
         <button class="voice" type="button" data-src="./voices/full-overdue.mp3">
@@ -705,6 +709,16 @@
           <span class="line">勉为其难地夸一句</span>
           <span class="what mono">2.8s</span>
         </button>
+        <button class="voice" type="button" data-src="./voices/full-near.mp3">
+          <span class="who">雌小鬼 · 今天截止</span>
+          <span class="line">催一句，顺带刺一下</span>
+          <span class="what mono">4.7s</span>
+        </button>
+        <button class="voice" type="button" data-src="./voices/full-idle.mp3">
+          <span class="who">雌小鬼 · 停滞</span>
+          <span class="line">拿放置不管开涮</span>
+          <span class="what mono">5.0s</span>
+        </button>
         <button class="voice" type="button" data-src="./voices/mild-overdue.mp3">
           <span class="who">大姐姐 · 逾期</span>
           <span class="line">平心静气地问一句</span>
@@ -715,9 +729,19 @@
           <span class="line">轻声认可</span>
           <span class="what mono">2.5s</span>
         </button>
+        <button class="voice" type="button" data-src="./voices/mild-near.mp3">
+          <span class="who">大姐姐 · 今天截止</span>
+          <span class="line">提醒一句，不催</span>
+          <span class="what mono">4.2s</span>
+        </button>
+        <button class="voice" type="button" data-src="./voices/mild-idle.mp3">
+          <span class="who">大姐姐 · 停滞</span>
+          <span class="line">问一句是不是卡住了</span>
+          <span class="what mono">4.0s</span>
+        </button>
       </div>
       <p class="not" style="margin-top: 18px;">
-        每种状态各有两条，应用里轮着播，这里只放第一条。人声是本地克隆的日语原声，中英文界面共用同一套；音效（木章、结清两音）为合成音，不含人声。
+        逾期与完成各有两条，应用里轮着播，这里只放第一条；今天截止与停滞各一条。人声是本地克隆的日语原声，中英文界面共用同一套；音效（木章、结清两音）为合成音，不含人声。
       </p>
     </div>
   </section>
@@ -749,7 +773,11 @@
           </tr>
           <tr>
             <th>提醒语气</th>
-            <td>同一个角色只在两处开口：压力面板（启动时与每日到点检查，按最长逾期 1 / 3 / 7 / 14 天换档，雌小鬼档每档六句、大姐姐档每档三句，洗牌随机不重复），以及每次点「完成」（按时五句、还债五句，比 <code>CLEAR</code> 晚 250ms 接话，一共停 2.25 秒）。两处台词前都挂着她的小表情，颜色是粉的：雌小鬼一套——挑眉坏笑 / 眯眼撇嘴 / 八字眉 / × 眼，完成时眨眼坏笑；大姐姐一套——弯眼微笑 / 关切 / 闭眼 / 叹气，完成时爱心；欠得越久脸越垮，结清与空状态用同一张奖励脸。标题栏常驻当前人格那张脸——是有人在开口，不是系统在报数。设置里可切 <code>雌小鬼 / 大姐姐 / 闭嘴</code>。只换措辞，不动数字。</td>
+            <td>一个角色，两套督促方式。压力面板（有欠账才弹）：启动时与每日到点检查，按最长逾期 1 / 3 / 7 / 14 天换档，雌小鬼每档六句、大姐姐每档三句，洗牌随机不重复，台词只损人、不报数。每次点「完成」：按时五句、还债五句，比 <code>CLEAR</code> 晚 250ms 接话，一共停 2.25 秒。另外两个时刻弹一张小对话框——有任务今天截止、有任务停滞 ≥3 天：台词加涉及的那几件事，点「知道了」关掉，标题栏照常可点，同一条一天只说一次；雌小鬼那套是挑衅，大姐姐那套是问一句「卡住了吗」。三处台词前都挂着她的表情，颜色是粉的：雌小鬼一套——挑眉坏笑 / 眯眼撇嘴 / 八字眉 / × 眼，完成时眨眼坏笑；大姐姐一套——弯眼微笑 / 关切 / 闭眼 / 叹气，完成时爱心；欠得越久脸越垮，结清与空状态用同一张奖励脸。标题栏常驻当前人格那张脸——是有人在开口，不是系统在报数。设置里可切 <code>雌小鬼 / 大姐姐 / 闭嘴</code>。只换措辞与表情，不动数字。</td>
+          </tr>
+          <tr>
+            <th>人格配置</th>
+            <td>加一套人格只需要在 <code>src/lib/persona.ts</code> 里加一条配置（表情 + 语音）、在 <code>src/i18n/locales/</code> 里加一段台词，任务与提醒逻辑不用改。</td>
           </tr>
           <tr>
             <th>声音</th>

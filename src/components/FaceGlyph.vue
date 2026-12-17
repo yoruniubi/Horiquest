@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Face } from "@/lib/taunt";
+import type { Face } from "@/lib/persona";
 
 defineProps<{ name: Face }>();
 </script>
