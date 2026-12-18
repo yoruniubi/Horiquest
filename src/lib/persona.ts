@@ -18,10 +18,10 @@ export type Face =
 export type Family = "mesugaki" | "oneesan";
 
 /** 触发点：逾期归压力面板，另外两个只是路过的一句话。 */
-export type Event = "overdue" | "done" | "doneDebt" | "near" | "idle";
+export type Event = "overdue" | "early" | "done" | "doneDebt" | "near" | "idle";
 
 /** 有预录语音的触发点：插话只给今天截止与停滞，启动那句不开口。 */
-export type Cue = "overdue" | "done" | "near" | "idle";
+export type Cue = "overdue" | "early" | "done" | "near" | "idle";
 
 interface Persona {
   faces: Record<TauntTier, Face>;
@@ -36,6 +36,7 @@ const PERSONA: Record<Family, Persona> = {
     reward: "wink",
     voice: {
       overdue: ["full-overdue-1", "full-overdue-2"],
+      early: ["full-early-1", "full-early-2"],
       done: ["full-done-1", "full-done-2"],
       near: ["full-near-1"],
       idle: ["full-idle-1"],
@@ -46,6 +47,7 @@ const PERSONA: Record<Family, Persona> = {
     reward: "heart",
     voice: {
       overdue: ["mild-overdue-1", "mild-overdue-2"],
+      early: ["mild-early-1", "mild-early-2"],
       done: ["mild-done-1", "mild-done-2"],
       near: ["mild-near-1"],
       idle: ["mild-idle-1"],

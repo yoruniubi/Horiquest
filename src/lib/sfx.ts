@@ -65,10 +65,10 @@ export function playAside(cue: "near" | "idle") {
   speak(() => say(tone, cue));
 }
 
-export function playDone(settled: boolean) {
+export function playDone(cue: "early" | "done", settled: boolean) {
   const { sound, tone } = prefs.value;
   if (sound === "off") return;
   if (settled) start(load(`${base}sounds/settle.wav`), SETTLE_GAIN);
   else start(load(`${base}sounds/stamp.wav`), SFX_GAIN);
-  if (sound === "all") speak(() => say(tone, "done"));
+  if (sound === "all") speak(() => say(tone, cue));
 }

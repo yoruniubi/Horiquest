@@ -32,6 +32,7 @@ const burst = ref<{ x: number; y: number; width: number; height: number } | null
 const hasBurst = ref(false);
 const clearSeq = ref(0);
 const paid = ref(0);
+const early = ref(false);
 const settled = ref(false);
 const settledFrozen = ref(0);
 
@@ -51,6 +52,7 @@ function onComplete(id: string) {
   const rect = row?.getBoundingClientRect();
   const task = openTasks.value.find((item) => item.id === id);
   const owed = task && task.dueAt !== null ? Math.max(0, -daysUntil(task.dueAt)) : 0;
+  const ahead = task && task.dueAt !== null && daysUntil(task.dueAt, now.value) > 0;
   const before = openOwed();
 
   highlightId.value = id;
@@ -64,6 +66,7 @@ function onComplete(id: string) {
     if (highlightId.value === id) highlightId.value = "";
 
     paid.value = owed;
+    early.value = Boolean(ahead);
     settled.value = before > 0 && openOwed() === 0;
     settledFrozen.value = owedNow();
     clearSeq.value += 1;
@@ -148,6 +151,7 @@ onBeforeUnmount(() => {
     <ClearBanner
       :count="clearSeq"
       :paid="paid"
+      :early="early"
       :settled="settled"
       :frozen="settledFrozen"
       @done="onClearDone"
