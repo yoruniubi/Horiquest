@@ -93,40 +93,33 @@ function glue(box: Box, edge: Edge, area: Area): Box {
   return next;
 }
 
-function nearestEdge(box: Box, area: Area): Edge | null {
+/** 24px 内算贴边；距离打平时留在原来那条边，贴着角落的横条不会自己翻成竖条。 */
+function nearestEdge(box: Box, area: Area, prefer: Edge | null = null): Edge | null {
   const dist: Record<Edge, number> = {
     left: box.x - area.x,
     right: area.x + area.w - (box.x + box.w),
     top: box.y - area.y,
     bottom: area.y + area.h - (box.y + box.h),
   };
-  const edge = (["left", "right", "top", "bottom"] as Edge[]).reduce((a, b) =>
-    dist[a] <= dist[b] ? a : b,
-  );
+  const order: Edge[] = ["left", "right", "top", "bottom"];
+  if (prefer) {
+    order.splice(order.indexOf(prefer), 1);
+    order.unshift(prefer);
+  }
+  const edge = order.reduce((a, b) => (dist[a] <= dist[b] ? a : b));
   return dist[edge] <= EDGE_SNAP ? edge : null;
 }
 
-/** 折叠后的落点：竖条只贴左右两侧，横条守着原来的边（没贴边就原地缩）。 */
-function collapsePlan(cur: Box, area: Area) {
-  if (isSide(anchor.value)) {
-    const edge: Edge = cur.x + cur.w / 2 < area.x + area.w / 2 ? "left" : "right";
-    const { w, h } = size(true, true);
-    return {
-      anchor: edge,
-      box: { x: edge === "left" ? area.x : area.x + area.w - w, y: cur.y, w, h },
-    };
-  }
-  const { w, h } = size(true, false);
+/**
+ * 松手、折叠、展开都用这一条：离哪条边近就贴哪条边，折叠形态跟着那条边走。
+ * 没贴边时不动形状——竖条松手还是竖条，免得一撒手就横向撑开。
+ */
+function snapPlan(cur: Box, area: Area, collapsed: boolean) {
+  const edge = nearestEdge(cur, area, anchor.value);
+  const vertical = collapsed && (isSide(edge) || (!edge && isSide(anchor.value)));
+  const { w, h } = size(collapsed, vertical);
   const box = { x: cur.x, y: cur.y, w, h };
-  // 贴上方/下方就守住那条边，没贴边就原地缩
-  return { anchor: anchor.value, box: anchor.value ? glue(box, anchor.value, area) : box };
-}
-
-/** 展开后的落点：朝贴边的反方向长开。 */
-function expandPlan(cur: Box, area: Area) {
-  const { w, h } = size(false, false);
-  const box = { x: cur.x, y: cur.y, w, h };
-  return { anchor: anchor.value, box: anchor.value ? glue(box, anchor.value, area) : box };
+  return { anchor: edge, box: edge ? glue(box, edge, area) : clampBox(box, area) };
 }
 
 /** 逐帧挪过去，直接跳位置看着像瞬移。 */
@@ -165,15 +158,9 @@ async function settle(collapsed: boolean) {
   const area = await workArea();
   if (!area) return;
   const cur = await currentBox(collapsed);
-  if (collapsed) {
-    const plan = collapsePlan(cur, area);
-    anchor.value = plan.anchor;
-    await glide(cur, clampBox(plan.box, area));
-    return;
-  }
-  const edge = nearestEdge(cur, area);
-  anchor.value = edge;
-  await glide(cur, edge ? glue(cur, edge, area) : clampBox(cur, area));
+  const plan = snapPlan(cur, area, collapsed);
+  anchor.value = plan.anchor;
+  await glide(cur, plan.box);
 }
 
 function onMove() {
@@ -227,9 +214,9 @@ export async function applyCollapsed(collapsed: boolean) {
   const area = await workArea();
   if (!area) return;
   const cur = await currentBox(!collapsed);
-  const plan = collapsed ? collapsePlan(cur, area) : expandPlan(cur, area);
+  const plan = snapPlan(cur, area, collapsed);
   anchor.value = plan.anchor;
-  await glide(cur, clampBox(plan.box, area));
+  await glide(cur, plan.box);
 }
 
 /** 退出前先问一句。窗口的 ✕ 和托盘菜单的退出都走这里。 */
