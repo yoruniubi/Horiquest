@@ -112,11 +112,11 @@ function nearestEdge(box: Box, area: Area, prefer: Edge | null = null): Edge | n
 
 /**
  * 松手、折叠、展开都用这一条：离哪条边近就贴哪条边，折叠形态跟着那条边走。
- * 没贴边时不动形状——竖条松手还是竖条，免得一撒手就横向撑开。
+ * 没贴边就是横条——竖条只在贴着左右边时成立，拖到中间就该横过来。
  */
 function snapPlan(cur: Box, area: Area, collapsed: boolean) {
   const edge = nearestEdge(cur, area, anchor.value);
-  const vertical = collapsed && (isSide(edge) || (!edge && isSide(anchor.value)));
+  const vertical = collapsed && isSide(edge);
   const { w, h } = size(collapsed, vertical);
   const box = { x: cur.x, y: cur.y, w, h };
   return { anchor: edge, box: edge ? glue(box, edge, area) : clampBox(box, area) };
