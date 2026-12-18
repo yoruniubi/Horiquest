@@ -81,6 +81,7 @@ const checkTime = computed({
   set: (value: string) => setDdlCheckTime(value),
 });
 
+const version = __APP_VERSION__;
 const dataPath = ref("");
 onMounted(async () => {
   dataPath.value = await storePath();
@@ -223,6 +224,9 @@ const delta7 = computed(() => {
           <section class="flex flex-col gap-1">
             <h2 class="text-[11px] font-medium tracking-[0.08em] text-hq-text">{{ t("setting.about") }}
             </h2>
+            <p class="text-[11px] text-hq-text-muted">
+              Horiquest <span class="tabular-nums">v{{ version }}</span>
+            </p>
             <p class="text-[11px] text-hq-text-dim">{{ t("setting.aboutDesc") }}</p>
           </section>
         </template>
