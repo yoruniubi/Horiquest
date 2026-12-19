@@ -10,6 +10,8 @@ const props = defineProps<{
   task: Task;
   now: number;
   highlight?: boolean;
+  /** 今天这一场已经做完：整行淡化，按钮换成勾 */
+  done?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -19,15 +21,18 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const due = computed(() => formatDue(t, props.task.dueAt, props.now));
+const due = computed(() =>
+  formatDue(t, props.task.dueAt, props.now, props.task.repeat),
+);
 const idle = computed(() => idleDays(props.task, props.now));
-const stale = computed(() => idle.value >= STALE_DAYS);
+// 习惯天天到期，不该被当成「搁着不动」
+const stale = computed(() => props.task.repeat === null && idle.value >= STALE_DAYS);
 </script>
 
 <template>
   <div
     class="group relative flex h-14 items-center gap-2.5 pr-2.5 pl-3.5 transition-colors duration-120 ease-out hover:bg-hq-surface-hover"
-    :class="[highlight && 'hq-pulse']"
+    :class="[highlight && 'hq-pulse', done && 'opacity-40']"
     :data-status="task.status"
   >
     <div class="flex min-w-0 flex-1 flex-col justify-center gap-1">
@@ -44,7 +49,12 @@ const stale = computed(() => idle.value >= STALE_DAYS);
       :class="toneClass[due.tone]"
     >{{ due.text }}</span>
 
+    <span
+      v-if="done"
+      class="h-7 shrink-0 px-2 text-xs leading-7 text-hq-accent"
+    >✓</span>
     <Button
+      v-else
       variant="ghost"
       class="h-7 shrink-0 px-2 text-xs font-normal text-hq-text-muted transition-colors duration-120 ease-out hover:bg-hq-surface-active hover:text-hq-text active:scale-95"
       @click="emit('complete', task.id)"

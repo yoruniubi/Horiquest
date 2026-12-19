@@ -21,7 +21,9 @@ export function debtOf(task: Task, now = Date.now()): DebtItem | null {
   const days = daysUntil(task.dueAt, now);
   if (days >= 0) return null;
   const overdueDays = -days;
-  const plannedDays = Math.max(1, Math.round((task.dueAt - task.createdAt) / DAY_MS));
+  // 习惯的承诺期就是一天，逾期几天就是拖了几倍
+  const plannedDays =
+    task.repeat !== null ? 1 : Math.max(1, Math.round((task.dueAt - task.createdAt) / DAY_MS));
   return {
     task,
     overdueDays,

@@ -18,7 +18,19 @@ import { openOwed, owedNow, recordToday } from "@/lib/ledger";
 import { prefs } from "@/lib/prefs";
 import { closePressure, pressureOpen } from "@/lib/pressure";
 import { closeSettle, openSettle, openWorstSettle, settleId, staleTasks } from "@/lib/settle";
-import { addTask, completeTask, dateInputToDueAt, daysUntil, openTasks } from "@/lib/tasks";
+import {
+  addTask,
+  completeTask,
+  dateInputToDueAt,
+  daysUntil,
+  doneToday,
+  kindOf,
+  openTasks,
+  repeatDueAt,
+  visibleTasks,
+  type Task,
+  type TaskKind,
+} from "@/lib/tasks";
 import { rewardFace } from "@/lib/persona";
 
 const { t } = useI18n();
@@ -38,12 +50,45 @@ const settledFrozen = ref(0);
 
 const isEmpty = computed(() => openTasks.value.length === 0);
 const stale = computed(() => staleTasks(openTasks.value, now.value));
-const settleTask = computed(() => openTasks.value.find((task) => task.id === settleId.value) ?? null);
+const settleTask = computed(
+  () => visibleTasks.value.find((task) => task.id === settleId.value) ?? null,
+);
 
-function onCreated(title: string, due: string) {
-  const dueAt = dateInputToDueAt(due);
+type Row = { key: string; kind: TaskKind; count: number } | { key: string; task: Task };
+
+const KIND_ORDER: TaskKind[] = ["once", "exam", "habit"];
+const KIND_LABEL: Record<TaskKind, string> = {
+  once: "hud.kindOnce",
+  exam: "hud.kindExam",
+  habit: "hud.kindHabit",
+};
+
+// 标题一长，行内的标签就没地方站，所以类型改成整组分开
+const rows = computed<Row[]>(() => {
+  const buckets: Record<TaskKind, Task[]> = { once: [], exam: [], habit: [] };
+  for (const task of visibleTasks.value) buckets[kindOf(task)].push(task);
+  const out: Row[] = [];
+  for (const kind of KIND_ORDER) {
+    if (!buckets[kind].length) continue;
+    out.push({ key: `g:${kind}`, kind, count: buckets[kind].length });
+    for (const task of buckets[kind]) out.push({ key: task.id, task });
+  }
+  return out;
+});
+
+function onCreated(draft: {
+  title: string;
+  due: string;
+  time: string | null;
+  until: string | null;
+}) {
+  const untilAt = draft.until ? dateInputToDueAt(draft.until) : null;
+  // 每天坚持的到期时刻由那个点算；备考的最后一场不能晚过考试日
+  const dueAt = draft.time
+    ? Math.min(repeatDueAt(draft.time, now.value), untilAt ?? Number.POSITIVE_INFINITY)
+    : dateInputToDueAt(draft.due);
   if (dueAt === null) return;
-  addTask(title, dueAt);
+  addTask(draft.title, dueAt, draft.time, untilAt);
   recordToday();
 }
 
@@ -122,15 +167,26 @@ onBeforeUnmount(() => {
         name="hq-list"
         class="flex flex-col divide-y divide-hq-border/60"
       >
-        <div v-for="task in openTasks" :key="task.id" :data-task-id="task.id">
-          <TaskRow
-            :task="task"
-            :now="now"
-            :highlight="highlightId === task.id || pulseTaskId === task.id"
-            @complete="onComplete"
-            @settle="onSettle"
-          />
-        </div>
+        <template v-for="row in rows" :key="row.key">
+          <div
+            v-if="'kind' in row"
+            class="flex h-7 items-center gap-2 pr-3.5 pl-3.5 text-[10px] tracking-wide text-hq-text-dim"
+          >
+            <span>{{ t(KIND_LABEL[row.kind]) }}</span>
+            <span class="tabular-nums">{{ row.count }}</span>
+            <span class="h-px flex-1 bg-hq-border/60" />
+          </div>
+          <div v-else :data-task-id="row.task.id">
+            <TaskRow
+              :task="row.task"
+              :now="now"
+              :done="doneToday(row.task, now)"
+              :highlight="highlightId === row.task.id || pulseTaskId === row.task.id"
+              @complete="onComplete"
+              @settle="onSettle"
+            />
+          </div>
+        </template>
       </TransitionGroup>
     </ScrollArea>
 

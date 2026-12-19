@@ -50,7 +50,7 @@ function pick(tasks: Task[], at: number): Aside | null {
   }
 
   const stale = tasks
-    .filter((task) => idleDays(task, at) >= IDLE_DAYS)
+    .filter((task) => task.repeat === null && idleDays(task, at) >= IDLE_DAYS)
     .sort((a, b) => idleDays(b, at) - idleDays(a, at));
   if (stale.length > 0) {
     return build(tone, "idle", idleDays(stale[0], at), stale.map((task) => task.id));
