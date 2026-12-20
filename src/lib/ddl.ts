@@ -1,5 +1,5 @@
 import type { ComposerTranslation } from "vue-i18n";
-import { daysUntil, dueTone, type DueTone } from "./tasks";
+import { daysUntil, dueTone, type DueTone, type Task } from "./tasks";
 
 export interface DueLabel {
   text: string;
@@ -8,20 +8,30 @@ export interface DueLabel {
 
 export function formatDue(
   t: ComposerTranslation,
-  dueAt: number | null,
+  task: Task,
   now = Date.now(),
-  time: string | null = null,
 ): DueLabel | null {
+  // 备考报考试日：每天几点只是它计息的方式，不是它的终点
+  if (task.until !== null) {
+    const days = daysUntil(task.until, now);
+    const tone = dueTone(task.until, now);
+    if (days < 0) return { text: t("ddl.overdue", { n: Math.abs(days) }), tone };
+    if (days === 0) return { text: t("ddl.examToday"), tone };
+    if (days === 1) return { text: t("ddl.examTomorrow"), tone };
+    return { text: t("ddl.examLeft", { n: days }), tone };
+  }
+
+  const dueAt = task.dueAt;
   if (dueAt === null) return null;
   const days = daysUntil(dueAt, now);
   const tone = dueTone(dueAt, now);
 
   if (days < 0) return { text: t("ddl.overdue", { n: Math.abs(days) }), tone };
-  // 每天坚持的那条带着时刻，别只报日期
-  if (time) {
-    if (days === 0) return { text: t("ddl.todayAt", { time }), tone };
-    if (days === 1) return { text: t("ddl.tomorrowAt", { time }), tone };
-    return { text: t("ddl.laterAt", { n: days, time }), tone };
+  // 习惯带着时刻，别只报日期
+  if (task.repeat) {
+    if (days === 0) return { text: t("ddl.todayAt", { time: task.repeat }), tone };
+    if (days === 1) return { text: t("ddl.tomorrowAt", { time: task.repeat }), tone };
+    return { text: t("ddl.laterAt", { n: days, time: task.repeat }), tone };
   }
   if (days === 0) return { text: t("ddl.dueToday"), tone };
   return { text: t("ddl.daysLeft", { n: days }), tone };

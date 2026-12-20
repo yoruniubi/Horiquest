@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { listen } from "@tauri-apps/api/event";
-import { ChevronDown, ChevronLeft, Minus, Settings, X } from "@lucide/vue";
+import { ChevronDown, ChevronLeft, Settings, X } from "@lucide/vue";
 import ExitDialog from "@/components/ExitDialog.vue";
 import FaceGlyph from "@/components/FaceGlyph.vue";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,6 @@ import {
   applyCollapsed,
   askExit,
   exitAsk,
-  hideWindow,
   initWindow,
 } from "@/lib/window";
 
@@ -56,10 +55,6 @@ const pending = computed(() => {
 
 function toggleCollapse() {
   setCollapsed(!collapsed.value);
-}
-
-function minimize() {
-  void hideWindow();
 }
 
 // 折叠 = 暂时不想被打扰：把提醒收掉，展开时也不重弹
@@ -181,21 +176,6 @@ onMounted(async () => {
             <TooltipContent side="bottom">
               {{ collapsed ? t("app.expand") : t("app.collapse") }}
             </TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                class="size-7 text-hq-text-muted hover:bg-hq-surface-hover hover:text-hq-text"
-                :aria-label="t('app.minimize')"
-                @click="minimize"
-              >
-                <Minus />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">{{ t("app.minimize") }}</TooltipContent>
           </Tooltip>
 
           <Tooltip>

@@ -21,9 +21,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const due = computed(() =>
-  formatDue(t, props.task.dueAt, props.now, props.task.repeat),
-);
+const due = computed(() => formatDue(t, props.task, props.now));
 const idle = computed(() => idleDays(props.task, props.now));
 // 习惯天天到期，不该被当成「搁着不动」
 const stale = computed(() => props.task.repeat === null && idle.value >= STALE_DAYS);
@@ -35,19 +33,15 @@ const stale = computed(() => props.task.repeat === null && idle.value >= STALE_D
     :class="[highlight && 'hq-pulse', done && 'opacity-40']"
     :data-status="task.status"
   >
-    <div class="flex min-w-0 flex-1 flex-col justify-center gap-1">
+    <div class="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
       <span class="truncate text-sm font-medium text-hq-text">{{ task.title }}</span>
-      <span
-        v-if="stale"
-        class="w-fit text-[10px] tabular-nums text-hq-danger/70"
-      >{{ t("dialog.idleDays", { n: idle }) }}</span>
+      <!-- 到期信息放第二行：320px 宽里，右侧那点地方连十一个字都装不下 -->
+      <span v-if="stale || due" class="truncate text-[10px] tabular-nums">
+        <span v-if="stale" class="text-hq-danger/70">{{ t("dialog.idleDays", { n: idle }) }}</span>
+        <span v-if="stale && due" class="text-hq-text-dim"> · </span>
+        <span v-if="due" :class="toneClass[due.tone]">{{ due.text }}</span>
+      </span>
     </div>
-
-    <span
-      v-if="due"
-      class="shrink-0 text-[11px] tabular-nums"
-      :class="toneClass[due.tone]"
-    >{{ due.text }}</span>
 
     <span
       v-if="done"

@@ -237,11 +237,6 @@ export async function confirmExit() {
   await quitApp();
 }
 
-export async function hideWindow() {
-  if (!inTauri) return;
-  await getCurrentWindow().hide();
-}
-
 export async function quitApp() {
   // 先落盘再退：store 是 200ms 防抖写的，直接 exit 可能丢掉最后一次改动
   await flushNow();

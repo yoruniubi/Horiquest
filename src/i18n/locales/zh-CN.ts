@@ -5,7 +5,6 @@ export default {
     owedNone: "无欠账",
     collapse: "折叠",
     expand: "展开",
-    minimize: "最小化",
     quit: "退出",
     setting: "设置",
     back: "返回",
@@ -49,6 +48,9 @@ export default {
     todayAt: "今天 {time}",
     tomorrowAt: "明天 {time}",
     laterAt: "{n} 天后 {time}",
+    examLeft: "距考试 {n} 天",
+    examTomorrow: "明天考试",
+    examToday: "今天考试",
   },
 
   clear: {

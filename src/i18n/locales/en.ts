@@ -5,7 +5,6 @@ export default {
     owedNone: "no debt",
     collapse: "Collapse",
     expand: "Expand",
-    minimize: "Minimize",
     quit: "Quit",
     setting: "Settings",
     back: "Back",
@@ -49,6 +48,9 @@ export default {
     todayAt: "Today {time}",
     tomorrowAt: "Tomorrow {time}",
     laterAt: "In {n}d {time}",
+    examLeft: "Exam in {n}d",
+    examTomorrow: "Exam tomorrow",
+    examToday: "Exam today",
   },
 
   clear: {
